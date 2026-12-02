@@ -29,8 +29,21 @@ const cssUrl = (u) => `url("${String(u).replace(/["\\\n]/g, "")}")`;
 
 /* ---------- 모바일 메뉴 ---------- */
 const gnb = $("#gnb");
-$("#menuBtn").addEventListener("click", () => gnb.classList.toggle("open"));
-gnb.addEventListener("click", (e) => { if (e.target.tagName === "A") gnb.classList.remove("open"); });
+if (gnb) {
+  $("#menuBtn").addEventListener("click", () => gnb.classList.toggle("open"));
+  gnb.addEventListener("click", (e) => { if (e.target.tagName === "A") gnb.classList.remove("open"); });
+}
+
+/* ---------- 탭 (커리큘럼 페이지 등) ---------- */
+$$("[data-tabs]").forEach((box) => {
+  const btns = $$("[data-tab]", box), panes = $$("[data-pane]", box);
+  const show = (key) => {
+    btns.forEach((b) => b.classList.toggle("active", b.dataset.tab === key));
+    panes.forEach((p) => (p.hidden = p.dataset.pane !== key));
+  };
+  btns.forEach((b) => b.addEventListener("click", () => show(b.dataset.tab)));
+  if (btns[0]) show(btns[0].dataset.tab);
+});
 
 /* ---------- 스크롤 등장 애니메이션 ---------- */
 const io = new IntersectionObserver((entries) => {
@@ -39,14 +52,16 @@ const io = new IntersectionObserver((entries) => {
 const watchReveal = (root = document) => $$(".reveal", root).forEach((el) => io.observe(el));
 watchReveal();
 
-/* ---------- 메인 슬라이더 ---------- */
-let sliderTimer;
-function initSlider() {
-  const slides = $$("#heroSlider .slide");
-  const dotsWrap = $("#heroDots");
+/* ---------- 사진 슬라이더 (data-slider 가 붙은 곳 모두) ---------- */
+function initSlider(wrap) {
+  if (!wrap) return;
+  const slides = $$(".slide", wrap);
+  const dotsWrap = $(".dots", wrap);
+  if (!dotsWrap) return;
   dotsWrap.innerHTML = "";
-  clearInterval(sliderTimer);
+  clearInterval(wrap._timer);
   if (!slides.length) return;
+  let sliderTimer;
   let idx = 0;
   const dots = slides.map((_, i) => {
     const b = document.createElement("button");
@@ -60,12 +75,12 @@ function initSlider() {
     idx = (i + slides.length) % slides.length;
     slides[idx].classList.add("active"); dots[idx].classList.add("active");
   }
-  function restart() { clearInterval(sliderTimer); sliderTimer = setInterval(() => go(idx + 1), 4500); }
+  function restart() { clearInterval(wrap._timer); wrap._timer = setInterval(() => go(idx + 1), 4500); }
   slides.forEach((s) => s.classList.remove("active"));
   idx = 0; slides[0].classList.add("active"); dots[0].classList.add("active");
   if (slides.length > 1) restart();
 }
-initSlider();
+$$("[data-slider]").forEach(initSlider);
 
 /* =========================================================
    구글 시트 내용 적용
@@ -89,16 +104,16 @@ function applyCards(cards) {
 
   // 메인 슬라이드: 사진이 들어간 줄만 사용
   const slides = (groups["메인슬라이드"] || []).filter((c) => c.photo);
-  if (slides.length) {
-    const wrap = $("#heroSlider");
-    $$(".slide", wrap).forEach((s) => s.remove());
+  const hero = $("#heroSlider");
+  if (slides.length && hero) {
+    $$(".slide", hero).forEach((s) => s.remove());
     slides.forEach((c) => {
       const d = document.createElement("div");
       d.className = "slide ph has-photo";
       d.style.backgroundImage = cssUrl(c.photo);
-      wrap.insertBefore(d, $("#heroDots"));
+      hero.insertBefore(d, $(".dots", hero));
     });
-    initSlider();
+    initSlider(hero);
   }
 
   // 초등부 / 중등부 / 학습관리 카드
@@ -128,6 +143,7 @@ const today = new Date();
 let calY = today.getFullYear(), calM = today.getMonth() + 1; // 이번 달부터 보여줌
 
 function renderCalendar() {
+  if (!$("#calBody")) return;
   $("#calMonth").textContent = calM;
   $("#calYear").textContent = calY;
   const prefix = `${calY}-${String(calM).padStart(2, "0")}-`;
@@ -156,22 +172,27 @@ function renderCalendar() {
 
 const popup = $("#calPopup");
 const HIDE_KEY = "ebest_cal_hide_until";
-const openCal = () => { renderCalendar(); popup.hidden = false; };
-const closeCal = () => { popup.hidden = true; };
+const openCal = () => { renderCalendar(); if (popup) popup.hidden = false; };
+const closeCal = () => { if (popup) popup.hidden = true; };
 
-$("#calPrev").addEventListener("click", () => { if (--calM < 1) { calM = 12; calY--; } renderCalendar(); });
-$("#calNext").addEventListener("click", () => { if (++calM > 12) { calM = 1; calY++; } renderCalendar(); });
-$("#calClose").addEventListener("click", closeCal);
-$("#calHideToday").addEventListener("click", () => {
-  const end = new Date(); end.setHours(23, 59, 59, 999);
-  localStorage.setItem(HIDE_KEY, end.getTime());
-  closeCal();
-});
-popup.addEventListener("click", (e) => { if (e.target === popup) closeCal(); });
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCal(); });
-$$("[data-open-calendar]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); openCal(); }));
+$("#calPrev")?.addEventListener("click", () => { if (--calM < 1) { calM = 12; calY--; } renderCalendar(); });
+$("#calNext")?.addEventListener("click", () => { if (++calM > 12) { calM = 1; calY++; } renderCalendar(); });
+if (popup) {
+  $("#calClose").addEventListener("click", closeCal);
+  $("#calHideToday").addEventListener("click", () => {
+    const end = new Date(); end.setHours(23, 59, 59, 999);
+    localStorage.setItem(HIDE_KEY, end.getTime());
+    closeCal();
+  });
+  popup.addEventListener("click", (e) => { if (e.target === popup) closeCal(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCal(); });
+  $$("[data-open-calendar]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); openCal(); }));
+} else {
+  renderCalendar(); // 학원일정 페이지: 달력이 화면에 바로 보임
+}
 
 function maybeOpenPopup(info = {}) {
+  if (!popup) return renderCalendar();
   if (info["팝업표시"] === "아니오") return;
   if (Date.now() > Number(localStorage.getItem(HIDE_KEY) || 0)) openCal();
 }
@@ -179,11 +200,11 @@ function maybeOpenPopup(info = {}) {
 /* =========================================================
    레벨테스트 신청
    ========================================================= */
-$("#timeChoices").innerHTML = TEST_TIMES.map(
+if ($("#timeChoices")) $("#timeChoices").innerHTML = TEST_TIMES.map(
   (t) => `<label><input type="checkbox" name="time" value="${t}"> ${t}</label>`
 ).join("");
 
-$("#levelForm").addEventListener("submit", async (e) => {
+$("#levelForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.target, msg = $("#formMsg"), btn = $(".submit", f);
   const data = Object.fromEntries(new FormData(f));

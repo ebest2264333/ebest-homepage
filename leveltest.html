@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- ※ 임시 내용 단계라 검색엔진에 노출되지 않게 막아 둠. 실제 내용으로 바꾼 뒤 이 줄을 지우세요. -->
+  <meta name="robots" content="noindex, nofollow">
+  <title>레벨테스트 | 이베스트 영어학원</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Noto+Sans+KR:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="leveltest">
+<!-- ※ 이 페이지의 글·사진은 모두 '임시 내용'입니다. 실제 내용으로 바꿔 주세요. -->
+<div id="site-header"></div>
+
+<main class="subpage">
+  <div class="page-head">
+    <small>이베스트 LEVEL TEST</small>
+    <h1>레벨테스트</h1>
+  </div>
+
+  <section class="cta">
+    <p>영어로 읽고, 쓰고, 생각하는 힘을 키웁니다</p>
+    <h2>지금 우리 아이 <b>영어 레벨</b>을 확인해 보세요</h2>
+  </section>
+  <section class="leveltest" id="leveltest">
+  <div class="head">
+    <h2>레벨테스트 신청</h2>
+    <p>본관 | <span data-info="본관전화">000-0000-0000</span> &nbsp; 영통관 | <span data-info="영통관전화">000-0000-0000</span></p>
+    <p>(온라인으로 신청하신 후, 예약된 일정에 맞춰 학원에 방문해 주시면 레벨테스트가 진행됩니다.)</p>
+  </div>
+
+  <form class="form" id="levelForm" novalidate>
+    <div class="field">
+      <div class="field-head"><span class="lbl req">신청 지점</span><small>방문하실 지점을 선택해 주세요</small></div>
+      <div class="choice">
+        <label><input type="radio" name="branch" value="본관" required> 본관</label>
+        <label><input type="radio" name="branch" value="영통관"> 영통관</label>
+      </div>
+    </div>
+    <div class="field">
+      <div class="field-head"><span class="lbl req">신청부서</span><small>테스트를 보기 원하시는 부서를 선택해 주세요</small></div>
+      <div class="choice">
+        <label><input type="radio" name="dept" value="초등부" required> 초등부</label>
+        <label><input type="radio" name="dept" value="중등부"> 중등부</label>
+      </div>
+    </div>
+    <div class="field">
+      <div class="field-head"><label for="f-name" class="req">이름</label><small>테스트를 볼 학생의 이름을 입력해 주세요</small></div>
+      <input type="text" id="f-name" name="name" required>
+    </div>
+    <div class="field">
+      <div class="field-head"><label for="f-school" class="req">학교</label><small>현재 다니고 있는 학교명을 입력해 주세요 / 예: 00초</small></div>
+      <input type="text" id="f-school" name="school" required>
+    </div>
+    <div class="field">
+      <div class="field-head"><label for="f-grade" class="req">학년</label><small>현재 학년을 숫자만 입력해 주세요 / 예: 3</small></div>
+      <input type="number" id="f-grade" name="grade" min="1" max="6" required>
+    </div>
+    <div class="field">
+      <div class="field-head"><label for="f-phone" class="req">학부모 번호</label><small>학부모님의 전화번호를 입력해 주세요 / 예: 010-1234-5678</small></div>
+      <input type="tel" id="f-phone" name="phone" placeholder="010-0000-0000" required>
+    </div>
+    <div class="field">
+      <div class="field-head"><label for="f-history">영어 학습 경험</label><small>다녔던 학원, 공부한 교재 등을 적어 주세요 (선택)</small></div>
+      <input type="text" id="f-history" name="history">
+    </div>
+    <div class="field">
+      <div class="field-head"><label for="f-date" class="req">희망 테스트 일자</label><small>테스트 가능시간: 월~금 14~20시, 토요일 10~13시 / 예상 소요 시간 1시간 이내</small></div>
+      <input type="date" id="f-date" name="date" required>
+    </div>
+    <p class="notice">* 테스트 보고 싶은 날짜를 선택해 주세요</p>
+    <div class="field">
+      <div class="field-head"><span class="lbl req">희망 테스트 시간</span><small>예상 소요 시간은 1시간 이내입니다.</small></div>
+      <div class="choice cols" id="timeChoices"></div>
+    </div>
+    <!-- 스팸 차단용 숨은 칸 (사람에게는 보이지 않음) -->
+    <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+    <button type="submit" class="submit">신청하기</button>
+    <p class="form-msg" id="formMsg" role="status"></p>
+  </form>
+</section>
+</main>
+
+<div id="site-footer"></div>
+<script src="js/layout.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

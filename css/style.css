@@ -360,3 +360,116 @@ img { max-width: 100%; display: block; }
 @media (max-width: 768px) {
   .quick .bar { display: inline-block; width: 4px; font-size: 0; margin: 0; }
 }
+
+/* =========================================================
+   하위 페이지 (학원소개·강사진·커리큘럼·입시컨설팅·학원일정·레벨테스트·오시는길)
+   ========================================================= */
+.gnb a.active { color: var(--navy); box-shadow: inset 0 -3px 0 var(--gold); }
+.subpage { padding-top: var(--header-h); font-family: "Noto Sans KR", "Malgun Gothic", sans-serif; }
+.page-head { text-align: center; padding: 70px 20px 50px; }
+.page-head small { display: block; font-family: Montserrat, sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 3px; color: var(--gold); margin-bottom: 8px; }
+.page-head h1 { font-size: 56px; font-weight: 900; color: var(--navy); line-height: 1.1; }
+.page-lead { text-align: center; color: var(--muted); font-size: 18px; margin: -20px 20px 0; }
+.page-lead + .sub-sec { padding-top: 40px; }
+.sub-sec { padding: 80px 20px; }
+.sub-sec > * { max-width: var(--maxw); margin-left: auto; margin-right: auto; }
+.sub-sec.gray { background: #f6f7f9; }
+.sub-title { font-size: 40px; font-weight: 500; color: #222; line-height: 1.3; margin-bottom: 30px; }
+.sub-title b { font-weight: 900; color: var(--navy); }
+.sub-title.center { text-align: center; margin-bottom: 50px; }
+.group-title { font-size: 26px; font-weight: 800; color: var(--navy); margin-top: 50px; margin-bottom: 24px; padding-left: 14px; border-left: 5px solid var(--gold); line-height: 1.2; }
+.group-title:first-child { margin-top: 0; }
+.note-small { font-size: 14px; color: var(--muted); margin-top: 16px; }
+
+.sub-slider { position: relative; max-width: var(--maxw); margin: 0 auto; height: 560px; overflow: hidden; }
+.sub-slider .slide { position: absolute; inset: 0; opacity: 0; transition: opacity .8s; font-size: 18px; }
+.sub-slider .slide.active { opacity: 1; }
+
+.intro { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
+.intro p { font-size: 18px; color: #555; margin-bottom: 14px; }
+.info-table { width: 100%; border-collapse: collapse; border-top: 2px solid var(--navy); font-size: 16px; }
+.info-table th, .info-table td { padding: 16px 18px; border-bottom: 1px solid #ddd; text-align: left; vertical-align: top; }
+.info-table th { width: 120px; background: #f6f7f9; color: var(--navy); font-weight: 700; white-space: nowrap; }
+.info-table.level th { width: auto; background: var(--navy); color: #fff; }
+.info-table .branch-name { background: var(--navy); color: #fff; font-size: 20px; }
+
+.timeline { list-style: none; padding: 0; max-width: 820px; }
+.timeline li { display: flex; gap: 30px; align-items: flex-start; padding-bottom: 36px; position: relative; }
+.timeline li:not(:last-child)::before { content: ""; position: absolute; left: 44px; top: 90px; bottom: 0; width: 2px; background: #cfd5df; }
+.timeline .yr { flex: 0 0 90px; height: 90px; border-radius: 50%; background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center; font-family: Montserrat, sans-serif; font-weight: 800; font-size: 22px; }
+.timeline li div { padding-top: 22px; font-size: 18px; }
+.timeline li div p { margin-bottom: 6px; }
+
+.gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.gallery .ph { aspect-ratio: 4 / 3; }
+.gallery.poster .ph { aspect-ratio: 3 / 4; }
+
+.director { display: grid; grid-template-columns: 360px 1fr; gap: 60px; align-items: center; }
+.director .ph { aspect-ratio: 3 / 4; }
+.director small { font-family: Montserrat, sans-serif; font-weight: 800; letter-spacing: 3px; color: var(--gold); }
+.director h2 { font-size: 44px; font-weight: 900; color: var(--navy); margin: 6px 0 20px; }
+.director h2 span { font-size: 24px; font-weight: 500; color: #555; }
+.director li, .t-card li, .check-list li { list-style: none; position: relative; padding-left: 14px; color: #666; }
+.director li { font-size: 18px; margin-bottom: 8px; }
+.director li::before, .t-card li::before { content: "·"; position: absolute; left: 0; font-weight: 900; }
+
+.t-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.t-grid.three { grid-template-columns: repeat(3, 1fr); }
+.t-card { background: #fff; border: 1px solid #e3e6eb; }
+.t-card .ph { aspect-ratio: 3 / 4; }
+.t-card h4 { font-size: 22px; font-weight: 800; padding: 18px 18px 8px; color: #222; }
+.t-card h4 small { font-size: 14px; font-weight: 600; color: var(--gold); margin-left: 6px; }
+.t-card ul { padding: 0 18px 20px; font-size: 15px; }
+
+.tab-btns { display: flex; border-bottom: 2px solid var(--navy); margin-bottom: 50px; }
+.tab-btns button { flex: 1; padding: 18px 10px; border: 0; background: #eef0f4; font: inherit; font-size: 18px; font-weight: 700; color: #555; cursor: pointer; }
+.tab-btns button.active { background: var(--navy); color: #fff; }
+.check-list { margin-bottom: 30px; font-size: 18px; }
+.check-list li { padding-left: 30px; margin-bottom: 10px; }
+.check-list li::before { content: "✓"; position: absolute; left: 0; color: var(--gold); font-weight: 900; }
+.tab-pane > .ph { height: 420px; }
+
+.consult-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+.consult-list article { background: #fff; border: 1px solid #e3e6eb; border-top: 4px solid var(--navy); padding: 30px; }
+.consult-list h3 { font-size: 22px; font-weight: 800; color: var(--navy); margin-bottom: 10px; }
+.consult-list p { color: #555; font-size: 16px; }
+.center-btn { text-align: center; margin-top: 40px; }
+.btn-navy { display: inline-block; background: var(--navy); color: #fff; font-weight: 700; font-size: 18px; padding: 16px 40px; border-radius: 40px; }
+.btn-navy:hover { background: var(--gold); color: var(--navy); }
+
+.cal-page { max-width: 1100px; }
+.cal-page .cal td { height: 110px; font-size: 13px; }
+.cal-page .cal td .d { font-size: 15px; }
+
+.branch { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; margin-bottom: 50px; }
+.branch:last-child { margin-bottom: 0; }
+.map-box { min-height: 340px; background: #e9edf3; display: flex; align-items: center; justify-content: center; text-align: center; color: #667; font-size: 20px; font-weight: 700; }
+.map-box small { font-size: 14px; font-weight: 400; }
+.map-box iframe { width: 100%; height: 100%; min-height: 340px; border: 0; }
+
+@media (max-width: 1024px) {
+  .page-head h1 { font-size: 42px; }
+  .intro, .director, .branch { grid-template-columns: 1fr; gap: 30px; }
+  .director .ph { max-width: 320px; }
+  .gallery, .t-grid { grid-template-columns: repeat(2, 1fr); }
+  .t-grid.three { grid-template-columns: repeat(3, 1fr); }
+  .sub-slider { height: 400px; }
+}
+@media (max-width: 768px) {
+  .gnb a.active { box-shadow: none; }
+  .page-head { padding: 44px 16px 34px; }
+  .page-head h1 { font-size: 34px; }
+  .page-lead { font-size: 15px; }
+  .sub-sec { padding: 50px 16px; }
+  .sub-title { font-size: 28px; }
+  .sub-slider { height: 260px; }
+  .t-grid.three, .consult-list { grid-template-columns: 1fr; }
+  .tab-btns button { font-size: 14px; padding: 14px 4px; }
+  .timeline .yr { flex-basis: 64px; height: 64px; font-size: 16px; }
+  .timeline li:not(:last-child)::before { left: 31px; top: 64px; }
+  .timeline li div { padding-top: 12px; font-size: 16px; }
+  .info-table th, .info-table td { padding: 12px 10px; font-size: 14px; }
+  .info-table th { width: 80px; }
+  .cal-page .cal td { height: 64px; font-size: 9px; }
+  .tab-pane > .ph { height: 240px; }
+}
