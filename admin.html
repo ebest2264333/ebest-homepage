@@ -40,6 +40,7 @@
   <nav class="adm-nav" id="admNav">
     <button type="button" data-view="edit" class="active">✏️ 보면서 고치기</button>
     <button type="button" data-view="cards">🗂 카드 관리</button>
+    <button type="button" data-view="teachers">👩‍🏫 강사진</button>
     <button type="button" data-view="posts">📝 게시글</button>
     <button type="button" data-view="cats">🏷 카테고리</button>
     <button type="button" data-view="schedule">📅 학원일정</button>
@@ -77,6 +78,18 @@
       <p class="adm-help">카드 <b>제목</b>과 <b>설명</b>을 고치고, <b>＋ 카드 추가</b>·<b>삭제</b>·<b>▲▼</b>(순서)로 정리하세요. 설명은 <b>한 줄에 한 항목</b>씩 적습니다. 다 고친 뒤 <b>저장하기</b>를 눌러야 반영됩니다.</p>
       <div class="adm-cards" id="cardRows"></div>
       <button type="button" class="adm-btn ghost" id="addCardBtn">＋ 카드 추가</button>
+    </section>
+
+    <!-- 강사진 -->
+    <section class="adm-view" data-view="teachers" hidden>
+      <div class="adm-head">
+        <h2>강사진 <small>강사진 페이지의 원장·선생님 소개입니다</small></h2>
+        <button type="button" class="adm-btn" id="saveTeachersBtn">저장하기</button>
+      </div>
+      <div class="adm-tabs" id="tGroupBtns"></div>
+      <p class="adm-help"><b>이름</b>·<b>직함</b>(예: 원장, 부원장, 초등부 담임)·<b>소개</b>를 적고 사진을 올리세요. 소개는 <b>한 줄에 한 항목</b>씩 적습니다. <b>＋ 선생님 추가</b>·<b>삭제</b>·<b>▲▼</b>(순서)로 정리한 뒤 <b>저장하기</b>를 눌러야 반영됩니다. 사진은 세로 사진(3:4)이 가장 잘 맞습니다.</p>
+      <div class="adm-cards" id="tRows"></div>
+      <button type="button" class="adm-btn ghost" id="addTeacherBtn">＋ 선생님 추가</button>
     </section>
 
     <!-- 카테고리 -->

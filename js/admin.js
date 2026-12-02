@@ -167,7 +167,7 @@
     busy(false);
     $("#meLabel").textContent = `${D.me.name} (${D.me.role})`;
     $("#adminsTab").hidden = D.me.role !== "원장";
-    initCards(); renderPosts(); initCats(); initSchedule(); renderInfo(); renderApply();
+    initCards(); initTeachers(); renderPosts(); initCats(); initSchedule(); renderInfo(); renderApply();
     if (D.me.role === "원장") initAdmins();
     showView(location.hash.slice(1) || "edit");
   }
@@ -215,7 +215,7 @@
       W.EBEST.startEdit({
         onChange: setCount,
         onPhoto: onFramePhoto,
-        onManage: (view, arg) => { showView(view); if (view === "cards") selectSection(arg); },
+        onManage: (view, arg) => { showView(view); if (view === "cards") selectSection(arg); if (view === "teachers") selectTGroup(arg); },
       });
       setCount(0);
     } catch (err) {
@@ -371,6 +371,129 @@
     }, "카드를 저장했습니다. 홈페이지에 반영되었습니다.");
     if (ok) { setDirty("cards", false); renderCards(); reloadFrameIf("index.html"); }
   });
+  /* =========================================================
+     강사진 (카드 탭에 묶음 이름으로 저장 — 제목은 "이름 | 직함")
+     ========================================================= */
+  const TGROUPS = ["원장", "초등부 강사진", "중등부 강사진"];
+  const TGROUP_LABEL = { "원장": "원장님", "초등부 강사진": "초등부", "중등부 강사진": "중등부" };
+  let tState = {}, curTGroup = TGROUPS[0], tDefaults = null;
+  const splitT = (title) => { const t = String(title || ""), i = t.indexOf("|"); return i < 0 ? [t.trim(), ""] : [t.slice(0, i).trim(), t.slice(i + 1).trim()]; };
+  async function loadTDefaults() {
+    if (tDefaults) return tDefaults;
+    tDefaults = {};
+    try {
+      const html = await (await fetch("teachers.html?t=" + Date.now())).text();
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const own = (el, skip) => el ? [...el.childNodes].filter((n) => !(n.nodeType === 1 && n.matches(skip))).map((n) => n.textContent).join("").trim() : "";
+      doc.querySelectorAll("[data-tgroup]").forEach((g) => {
+        tDefaults[g.dataset.tgroup] = [...g.querySelectorAll(".director, .t-card")].map((a) => {
+          const h = a.querySelector("h2, h4");
+          return {
+            name: own(h, "span, small"),
+            sub: h?.querySelector("span, small")?.textContent.trim() || "",
+            desc: [...a.querySelectorAll("li")].map((x) => x.textContent.trim()).join("\n"),
+            photo: "", show: true,
+          };
+        });
+      });
+    } catch (e) { console.error(e); }
+    return tDefaults;
+  }
+  async function initTeachers() {
+    const defs = await loadTDefaults();
+    const managed = new Set([...(D.cardSections || []), ...(D.cards || []).map((c) => c.section)]);
+    TGROUPS.forEach((g) => {
+      tState[g] = managed.has(g)
+        ? (D.cards || []).filter((c) => c.section === g && c.title).sort((a, b) => a.order - b.order).map((c) => { const [name, sub] = splitT(c.title); return { name, sub, desc: c.desc, photo: c.photo, show: c.show !== false }; })
+        : (defs[g] || []).map((c) => ({ ...c }));
+    });
+    $("#tGroupBtns").innerHTML = TGROUPS.map((g) => `<button type="button" data-g="${g}">${TGROUP_LABEL[g]}</button>`).join("");
+    selectTGroup(curTGroup);
+  }
+  function selectTGroup(g) {
+    if (!TGROUPS.includes(g)) return;
+    curTGroup = g;
+    $$("#tGroupBtns button").forEach((b) => b.classList.toggle("active", b.dataset.g === g));
+    renderTeachers();
+  }
+  $("#tGroupBtns").addEventListener("click", (e) => { const b = e.target.closest("button[data-g]"); if (b) selectTGroup(b.dataset.g); });
+  function renderTeachers() {
+    const list = tState[curTGroup] || [];
+    const subHint = curTGroup === "원장" ? "직함 (예: 원장, 부원장)" : `직함 (비우면 '${TGROUP_LABEL[curTGroup]}')`;
+    $("#tRows").innerHTML = list.length ? list.map((c, i) => `
+      <div class="adm-card adm-tcard${c.show ? "" : " off"}" data-i="${i}">
+        <div class="adm-card-order">
+          <button type="button" data-act="up" title="위로" ${i ? "" : "disabled"}>▲</button>
+          <b>${i + 1}</b>
+          <button type="button" data-act="down" title="아래로" ${i < list.length - 1 ? "" : "disabled"}>▼</button>
+        </div>
+        <div class="adm-card-photo${c.photo ? " has" : ""}" ${c.photo ? `style="background-image:url('${esc(c.photo)}')"` : ""}>
+          ${c.photo ? "" : "<span>사진 없음<br><small>회색 칸으로 표시</small></span>"}
+          <div><button type="button" data-act="photo">${c.photo ? "사진 바꾸기" : "사진 올리기"}</button>${c.photo ? `<button type="button" data-act="nophoto">빼기</button>` : ""}</div>
+        </div>
+        <div class="adm-card-text">
+          <div class="adm-tname">
+            <input type="text" data-f="name" value="${esc(c.name)}" placeholder="이름 (예: 이수진)" maxlength="30">
+            <input type="text" data-f="sub" value="${esc(c.sub)}" placeholder="${subHint}" maxlength="30">
+          </div>
+          <textarea data-f="desc" rows="4" placeholder="소개 — 한 줄에 한 항목씩 (예: 영어영문학 전공)">${esc(c.desc)}</textarea>
+          <div class="adm-card-foot">
+            <label><input type="checkbox" data-f="show" ${c.show ? "checked" : ""}> 홈페이지에 보이기</label>
+            <button type="button" class="adm-del" data-act="del">삭제</button>
+          </div>
+        </div>
+      </div>`).join("") : `<p class="adm-empty">아직 아무도 없습니다. 아래 <b>＋ 선생님 추가</b>를 누르세요. (비워 두면 홈페이지에서 이 칸이 숨겨집니다)</p>`;
+  }
+  $("#tRows").addEventListener("input", (e) => {
+    const row = e.target.closest(".adm-card"), f = e.target.dataset.f;
+    if (!row || !f) return;
+    const c = tState[curTGroup][row.dataset.i];
+    c[f] = f === "show" ? e.target.checked : e.target.value;
+    if (f === "show") row.classList.toggle("off", !c.show);
+    setDirty("teachers");
+  });
+  $("#tRows").addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-act]"), row = e.target.closest(".adm-card");
+    if (!b || !row) return;
+    const list = tState[curTGroup], i = +row.dataset.i, act = b.dataset.act;
+    if (act === "up" || act === "down") {
+      const j = act === "up" ? i - 1 : i + 1;
+      [list[i], list[j]] = [list[j], list[i]];
+    } else if (act === "del") {
+      if (!confirm(`"${list[i].name || "이름 없음"}" 선생님을 지울까요?`)) return;
+      list.splice(i, 1);
+    } else if (act === "photo") {
+      const url = await uploadPicked();
+      if (!url) return;
+      list[i].photo = url;
+    } else if (act === "nophoto") {
+      list[i].photo = "";
+    }
+    setDirty("teachers");
+    renderTeachers();
+  });
+  $("#addTeacherBtn").addEventListener("click", () => {
+    tState[curTGroup].push({ name: "", sub: curTGroup === "원장" ? "원장" : "", desc: "", photo: "", show: true });
+    setDirty("teachers");
+    renderTeachers();
+    const inp = $$("#tRows .adm-card input[data-f=name]").pop();
+    inp?.focus();
+    inp?.scrollIntoView({ block: "center", behavior: "smooth" });
+  });
+  $("#saveTeachersBtn").addEventListener("click", async () => {
+    const empty = TGROUPS.some((g) => tState[g].some((c) => !c.name.trim()));
+    if (empty && !confirm("이름이 빈 선생님은 저장되지 않습니다. 계속할까요?")) return;
+    const ok = await run("강사진 저장하는 중...", async () => {
+      for (const g of TGROUPS) {
+        const list = tState[g].filter((c) => c.name.trim()).map((c) => ({ name: c.name.replace(/\|/g, "").trim(), sub: c.sub.replace(/\|/g, "").trim(), desc: c.desc.trim(), photo: c.photo, show: c.show }));
+        await api("saveCards", { section: g, cards: list.map((c) => ({ title: c.sub ? `${c.name} | ${c.sub}` : c.name, desc: c.desc, photo: c.photo, show: c.show })) });
+        tState[g] = list;
+      }
+      return true;
+    }, "강사진을 저장했습니다. 홈페이지에 반영되었습니다.");
+    if (ok) { setDirty("teachers", false); renderTeachers(); reloadFrameIf("teachers.html"); }
+  });
+
   function reloadFrameIf(file) {
     if (curPage === file && !editCount) loadPage(file);
   }

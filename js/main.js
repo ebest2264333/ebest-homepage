@@ -337,6 +337,40 @@ function applyCards(cards, sections) {
   });
 }
 
+/* ---------- 강사진 (관리자 사이트 '강사진' 메뉴) ----------
+   카드 탭에 '원장', '초등부 강사진' 같은 묶음 이름으로 저장. 제목은 "이름 | 직함" 형식 */
+const teacherDefaults = {};
+$$("[data-tgroup]").forEach((g) => { const inner = $(".tg-inner", g); if (inner) teacherDefaults[g.dataset.tgroup] = inner.innerHTML; });
+function splitTeacher(title) {
+  const t = String(title || ""), i = t.indexOf("|");
+  return i < 0 ? [t.trim(), ""] : [t.slice(0, i).trim(), t.slice(i + 1).trim()];
+}
+function teacherHtml(group, c) {
+  const [name, sub] = splitTeacher(c.title);
+  const lines = String(c.desc || "").split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  const ul = lines.length ? `<ul>${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : "";
+  const u = c.photo && Clean.url(c.photo, true);
+  const ph = (label) => u ? `<div class="ph has-photo" style='background-image:${esc(cssUrl(u))}'></div>` : `<div class="ph"><span>${esc(label)}</span></div>`;
+  if (group === "원장") {
+    return `<div class="director">${ph(sub || "원장")}<div><small>DIRECTOR</small><h2>${esc(name)}${sub ? ` <span>${esc(sub)}</span>` : ""}</h2>${ul}</div></div>`;
+  }
+  const small = sub || group.replace(/\s*강사진$/, "");
+  return `<article class="t-card">${ph("강사")}<h4>${esc(name)}${small ? ` <small>${esc(small)}</small>` : ""}</h4>${ul}</article>`;
+}
+function applyTeachers(cards, sections) {
+  if (!Array.isArray(cards)) return;
+  const managed = new Set([...(sections || []), ...cards.map((c) => c.section)]);
+  $$("[data-tgroup]").forEach((g) => {
+    const name = g.dataset.tgroup, inner = $(".tg-inner", g);
+    if (!inner) return;
+    const html = managed.has(name)
+      ? cards.filter((c) => c.section === name && c.title).sort((a, b) => a.order - b.order).map((c) => teacherHtml(name, c)).join("")
+      : teacherDefaults[name];
+    if (inner.innerHTML !== html) inner.innerHTML = html;
+    g.hidden = managed.has(name) && !html && !EDIT; // 선생님을 모두 지운 묶음은 제목과 함께 숨김
+  });
+}
+
 /* ---------- 게시판 (커리큘럼 등) ---------- */
 let postsNow = DEFAULT_POSTS;
 let catsNow = DEFAULT_CATS;
@@ -388,6 +422,7 @@ function applyAll(data) {
   applyPhotos(data.photos || {});
   if (Array.isArray(data.schedule)) { schedule = data.schedule; renderCalendar(); }
   applyCards(data.cards, data.cardSections);
+  applyTeachers(data.cards, data.cardSections);
   if (Array.isArray(data.categories) && data.categories.length) catsNow = data.categories;
   if (Array.isArray(data.posts)) { postsNow = data.posts; renderBoards(); }
 }
@@ -459,17 +494,18 @@ function startEdit(opts) {
     .ebest-editing .ph.has-photo > .ebest-edit-ui { display: flex; }
   `;
   css.textContent += `
-    .ebest-editing [data-section], .ebest-editing [data-board] { position: relative; outline: 2px dashed rgba(31,111,209,.55); outline-offset: -6px; }
+    .ebest-editing [data-section], .ebest-editing [data-board], .ebest-editing [data-tgroup] { position: relative; outline: 2px dashed rgba(31,111,209,.55); outline-offset: -6px; }
     .ebest-manage { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 30; }
     .ebest-manage button { background: #1f6fd1; color: #fff; }`;
   document.head.appendChild(css);
   // 카드·게시판은 글자를 바로 고치지 않고 관리 메뉴로 보냄
-  $$("[data-section], [data-board]").forEach((box) => {
+  $$("[data-section], [data-board], [data-tgroup]").forEach((box) => {
     const ui = document.createElement("div");
     ui.className = "ebest-edit-ui ebest-manage";
-    const isCard = box.hasAttribute("data-section");
-    ui.innerHTML = `<button type="button">${isCard ? `🗂 ${esc(box.dataset.section)} 카드 고치기` : "📝 게시글 고치기"}</button>`;
-    ui.firstChild.addEventListener("click", (e) => { e.preventDefault(); editOpts?.onManage?.(isCard ? "cards" : "posts", isCard ? box.dataset.section : box.dataset.board); });
+    const kind = box.hasAttribute("data-section") ? "cards" : box.hasAttribute("data-tgroup") ? "teachers" : "posts";
+    const arg = kind === "cards" ? box.dataset.section : kind === "teachers" ? box.dataset.tgroup : box.dataset.board;
+    ui.innerHTML = `<button type="button">${kind === "cards" ? `🗂 ${esc(arg)} 카드 고치기` : kind === "teachers" ? `👩‍🏫 ${esc(arg)} 고치기` : "📝 게시글 고치기"}</button>`;
+    ui.firstChild.addEventListener("click", (e) => { e.preventDefault(); editOpts?.onManage?.(kind, arg); });
     box.prepend(ui);
   });
   const all = [...editables, ...$$("[data-info]")];

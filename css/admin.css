@@ -92,6 +92,9 @@ body.admin [hidden] { display: none !important; }
 .adm-card-photo button[data-act=nophoto] { background: #fff; color: #b3261e; }
 .adm-card-text { display: grid; gap: 8px; }
 .adm-card-text input { font-weight: 700; font-size: 16px; }
+.adm-tname { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.adm-tname input[data-f="sub"] { font-weight: 500; font-size: 15px; }
+.adm-tcard .adm-card-photo { aspect-ratio: 3 / 4; }
 .adm-card-foot { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: #5b6577; }
 .adm-card-foot label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
 .adm-card-foot .adm-del { border: 0; background: none; cursor: pointer; font-weight: 700; font-size: 14px; }
@@ -208,6 +211,7 @@ body.admin [hidden] { display: none !important; }
   .adm-brand span, .adm-me { display: none; }
   .adm-card { grid-template-columns: 36px 1fr; }
   .adm-card-photo { grid-column: 2; }
+  .adm-tcard .adm-card-photo { width: 150px; }
   .adm-card-text { grid-column: 1 / -1; }
   .adm-post { grid-template-columns: 36px 60px 1fr; }
   .adm-post-thumb { width: 60px; height: 60px; }

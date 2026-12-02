@@ -379,6 +379,8 @@ img { max-width: 100%; display: block; }
 .sub-title.center { text-align: center; margin-bottom: 50px; }
 .group-title { font-size: 26px; font-weight: 800; color: var(--navy); margin-top: 50px; margin-bottom: 24px; padding-left: 14px; border-left: 5px solid var(--gold); line-height: 1.2; }
 .group-title:first-child { margin-top: 0; }
+.t-group + .t-group { margin-top: 50px; }
+.director + .director { margin-top: 56px; }
 .note-small { font-size: 14px; color: var(--muted); margin-top: 16px; }
 
 .sub-slider { position: relative; max-width: var(--maxw); margin: 0 auto; height: 560px; overflow: hidden; }
