@@ -9,10 +9,10 @@ const SHEET_API_URL = "";
 
 /* ---------- 시트 연결 전(또는 연결 실패 시) 보여줄 기본 일정 ---------- */
 const DEFAULT_SCHEDULE = [
-  { date: "2026-12-05", type: "고등", text: "주말보강" },
-  { date: "2026-12-14", type: "고등", text: "레벨테스트(예비고1)" },
-  { date: "2026-12-17", type: "일반", text: "고3 1차 개강" },
-  { date: "2026-12-21", type: "중등", text: "레벨테스트(초등,예비중1,2)" },
+  { date: "2026-12-07", type: "초등", text: "12월 레벨테스트 주간" },
+  { date: "2026-12-14", type: "중등", text: "중등 기말고사 대비 특강" },
+  { date: "2026-12-19", type: "일반", text: "달러 파티" },
+  { date: "2026-12-24", type: "일반", text: "월간 리포트 발송" },
   { date: "2026-12-28", type: "휴원", text: "학원 겨울방학(휴원)" },
 ];
 
@@ -101,14 +101,14 @@ function applyCards(cards) {
     initSlider();
   }
 
-  // 정규반 / 내신반 / 성적관리 카드
+  // 초등부 / 중등부 / 학습관리 카드
   $$("[data-section]").forEach((sec) => {
     const list = groups[sec.dataset.section];
     if (!list || !list.length) return; // 시트에 없으면 기본 내용 유지
     const inner = $(".inner", sec);
     inner.innerHTML = list.map((c) => {
       const lines = c.desc ? c.desc.split(/\n+/).map((l) => l.trim()).filter(Boolean) : [];
-      const body = sec.dataset.section === "성적관리"
+      const body = sec.dataset.section === "학습관리"
         ? lines.map((l) => `<p class="note">${esc(l)}</p>`).join("")
         : lines.length ? `<ul>${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : "";
       return `<article class="card reveal on">
@@ -190,6 +190,7 @@ $("#levelForm").addEventListener("submit", async (e) => {
   data.time = $$('input[name="time"]:checked', f).map((c) => c.value);
 
   const missing = [];
+  if (!data.branch) missing.push("신청 지점");
   if (!data.dept) missing.push("신청부서");
   if (!data.name?.trim()) missing.push("이름");
   if (!data.school?.trim()) missing.push("학교");

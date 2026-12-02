@@ -72,7 +72,7 @@ function doPost(e) {
   if (d.website) return json_({ ok: true });
 
   const clean = (v, max) => String(v || '').replace(/^[=+\-@]/, "'$&").slice(0, max || 100).trim();
-  const required = { 신청부서: d.dept, 이름: d.name, 학교: d.school, 학년: d.grade, 학부모번호: d.phone, 희망일자: d.date };
+  const required = { 신청지점: d.branch, 신청부서: d.dept, 이름: d.name, 학교: d.school, 학년: d.grade, 학부모번호: d.phone, 희망일자: d.date };
   const missing = Object.keys(required).filter((k) => !String(required[k] || '').trim());
   if (missing.length) return json_({ ok: false, error: '빠진 항목: ' + missing.join(', ') });
 
@@ -83,13 +83,13 @@ function doPost(e) {
     const sheet = ss.getSheetByName(TAB.APPLY) || ss.insertSheet(TAB.APPLY);
     const row = [
       new Date(),
+      clean(d.branch, 10),
       clean(d.dept, 10),
       clean(d.name, 30),
       clean(d.school, 40),
       clean(d.grade, 5),
       clean(d.phone, 20),
-      clean(d.schoolGrade, 20),
-      clean(d.mockGrade, 20),
+      clean(d.history, 200),
       clean(d.date, 20),
       clean([].concat(d.time || []).join(', '), 200),
       '접수',
@@ -106,11 +106,11 @@ function doPost(e) {
 function notify_(ss, row) {
   const to = rows_(ss, TAB.INFO).filter((r) => String(r[0]).trim() === '신청알림메일').map((r) => String(r[1]).trim())[0];
   if (!to) return;
-  const [, dept, name, school, grade, phone, , , date, time] = row;
+  const [, branch, dept, name, school, grade, phone, , date, time] = row;
   MailApp.sendEmail({
     to,
-    subject: `[이베스트] 레벨테스트 신청 - ${name} (${dept})`,
-    body: `새 레벨테스트 신청이 들어왔습니다.\n\n부서: ${dept}\n이름: ${name}\n학교/학년: ${school} ${grade}학년\n학부모 번호: ${phone}\n희망 일자: ${date}\n희망 시간: ${time}\n\n자세한 내용은 구글 시트 '${TAB.APPLY}' 탭에서 확인하세요.\n${ss.getUrl()}`,
+    subject: `[이베스트] 레벨테스트 신청 - ${name} (${branch} ${dept})`,
+    body: `새 레벨테스트 신청이 들어왔습니다.\n\n지점: ${branch} / 부서: ${dept}\n이름: ${name}\n학교/학년: ${school} ${grade}학년\n학부모 번호: ${phone}\n희망 일자: ${date}\n희망 시간: ${time}\n\n자세한 내용은 구글 시트 '${TAB.APPLY}' 탭에서 확인하세요.\n${ss.getUrl()}`,
   });
 }
 
@@ -122,10 +122,11 @@ function setup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
 
   makeTab_(ss, TAB.INFO, ['항목', '값', '설명'], [
-    ['고등관전화', '000-0000-0000', ''],
-    ['초중등관전화', '000-0000-0000', ''],
+    ['본관전화', '000-0000-0000', ''],
+    ['영통관전화', '000-0000-0000', ''],
     ['대표자', '000', ''],
-    ['주소', '학원 주소를 입력하세요', ''],
+    ['본관주소', '본관 주소를 입력하세요', ''],
+    ['영통관주소', '영통관 주소를 입력하세요', ''],
     ['이메일', 'example@email.com', '홈페이지 맨 아래에 보이는 메일'],
     ['사업자등록번호', '000-00-00000', ''],
     ['팝업표시', '예', '예 / 아니오 — 홈페이지 첫 화면에 학원일정 달력을 띄울지'],
@@ -133,10 +134,10 @@ function setup() {
   ]);
 
   makeTab_(ss, TAB.SCHEDULE, ['날짜', '구분', '내용'], [
-    [new Date(2026, 11, 5), '고등', '주말보강'],
-    [new Date(2026, 11, 14), '고등', '레벨테스트(예비고1)'],
-    [new Date(2026, 11, 17), '일반', '고3 1차 개강'],
-    [new Date(2026, 11, 21), '중등', '레벨테스트(초등,예비중1,2)'],
+    [new Date(2026, 11, 7), '초등', '12월 레벨테스트 주간'],
+    [new Date(2026, 11, 14), '중등', '중등 기말고사 대비 특강'],
+    [new Date(2026, 11, 19), '일반', '달러 파티'],
+    [new Date(2026, 11, 24), '일반', '월간 리포트 발송'],
     [new Date(2026, 11, 28), '휴원', '학원 겨울방학(휴원)'],
   ]);
   const sch = ss.getSheetByName(TAB.SCHEDULE);
@@ -149,26 +150,26 @@ function setup() {
     ['메인슬라이드', 1, '', '', '', '예'],
     ['메인슬라이드', 2, '', '', '', '예'],
     ['메인슬라이드', 3, '', '', '', '예'],
-    ['정규반', 1, '1. 세분화된 레벨별 수업', '요일별 레벨 6개, 총 12개 반 운영\n상위반은 소수 정예로 집중 관리\n자체 제작 교재로 반마다 다른 학습 목표 설정', '', '예'],
-    ['정규반', 2, '2. 전국연합 학력평가 기출문제와 사설 기출문제까지', '모든 지문을 다루며 출제 유형에 완벽히 대비', '', '예'],
-    ['정규반', 3, '3. 완벽한 면학 분위기', '엄격한 수업 규칙으로 진지한 학습 환경 조성', '', '예'],
-    ['정규반', 4, '4. 전문적인 강사진', '영어 전공자 및 경력 강사진의 수업', '', '예'],
-    ['정규반', 5, '5. 담당 조교진의 소수 정예 관리', '클리닉 결과 개별 피드백 제공\n성취도 미달 시 보강 등 팔로우업 관리', '', '예'],
-    ['정규반', 6, '6. 확실한 단원별 평가 + 연 2회 Level Test', '레벨별 자체 제작 퀴즈로 성취도 확인\n부족한 부분을 보완', '', '예'],
-    ['내신반', 1, '1. 레벨별 · 학교별 맞춤 관리 시스템', '확실한 내신 분석과 경향에 맞는 전문 수업\n이베스트만의 내신 자료 제공', '', '예'],
-    ['내신반', 2, '2. 2회의 미니 모의고사 (동형 모의고사)', '학교별 출제 유형에 맞춘 자체 제작 시험으로 중간 평가', '', '예'],
-    ['내신반', 3, '3. 2회의 주말 보강 수업', '클리닉이 아닌 정규 수업 진행\n점수 미달 학생 집중 케어', '', '예'],
-    ['성적관리', 1, '# 학교별 내신 완벽 대응', '', '', '예'],
-    ['성적관리', 2, '# 입시 컨설팅', '', '', '예'],
-    ['성적관리', 3, '# 학습 분위기', '', '', '예'],
-    ['성적관리', 4, '# 학교별 내신 정밀 분석 SYSTEM', '', '', '예'],
-    ['성적관리', 5, '# 학생관리의 디테일', '', '', '예'],
-    ['성적관리', 6, '# 2026 역시 이베스트!', '', '', '예'],
+    ['초등부', 1, '1. 레벨별 소수 정예 수업', '입학 레벨 테스트로 정확한 반 배정\n한 반 소수 인원으로 한 명 한 명 꼼꼼하게', '', '예'],
+    ['초등부', 2, '2. PYP 탐구형 영어', '주제를 탐구하며 영어로 생각하고 말하는 수업\n교과 지식과 영어를 함께 키우는 커리큘럼', '', '예'],
+    ['초등부', 3, '3. 리딩 · 라이팅 통합 수업', '읽은 내용을 바로 글로 정리하는 연계 학습\n단계별 라이팅 첨삭과 다시 쓰기', '', '예'],
+    ['초등부', 4, '4. 전문 강사진', '영어 교육 경력의 담임 선생님\n정기 강사 회의로 수업 질 관리', '', '예'],
+    ['초등부', 5, '5. 매일 단어 테스트 · 재시험 관리', '수업마다 단어 테스트로 어휘 기초 다지기\n통과할 때까지 재시험으로 끝까지 관리', '', '예'],
+    ['초등부', 6, '6. 정기 레벨 테스트', '정기 평가로 실력 변화를 확인\n결과에 따라 반과 학습 목표 조정', '', '예'],
+    ['중등부', 1, '1. 학교별 내신 대비', '학교 교과서와 기출 경향에 맞춘 시험 대비\n시험 기간 집중 관리', '', '예'],
+    ['중등부', 2, '2. 문법 · 구문 체계 완성', '중학 필수 문법을 단계별로 정리\n긴 문장도 정확하게 읽는 구문 독해', '', '예'],
+    ['중등부', 3, '3. 서술형 · 라이팅 대비', '서술형 문제에 강한 문장 쓰기 훈련\n라이팅 포트폴리오로 쓰기 실력 기록', '', '예'],
+    ['학습관리', 1, '# 월간 학습 리포트', '매달 출결 · 과제 · 테스트 결과를 정리해 학부모님께 보내 드립니다.', '', '예'],
+    ['학습관리', 2, '# 이베스트 달러 보상 제도', '열심히 한 만큼 모으는 학원 화폐, 달러 파티로 즐겁게 동기부여!', '', '예'],
+    ['학습관리', 3, '# 라이팅 포트폴리오', '첨삭받고 다시 쓴 글을 모아 성장 과정을 한눈에 확인합니다.', '', '예'],
+    ['학습관리', 4, '# 정기 학부모 상담', '', '', '예'],
+    ['학습관리', 5, '# 학습 분위기', '', '', '예'],
+    ['학습관리', 6, '# 학원 행사', '', '', '예'],
   ];
   makeTab_(ss, TAB.CARDS, ['섹션', '순서', '제목', '설명 (줄바꿈하면 항목이 나뉨)', '사진 (구글 드라이브 공유 링크)', '표시'], cardRows);
   const cards = ss.getSheetByName(TAB.CARDS);
   cards.getRange('A2:A').setDataValidation(
-    SpreadsheetApp.newDataValidation().requireValueInList(['메인슬라이드', '정규반', '내신반', '성적관리'], true).build()
+    SpreadsheetApp.newDataValidation().requireValueInList(['메인슬라이드', '초등부', '중등부', '학습관리'], true).build()
   );
   cards.getRange('F2:F').setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(['예', '아니오'], true).build()
@@ -176,7 +177,7 @@ function setup() {
   cards.getRange('D2:D').setWrap(true);
   cards.setColumnWidth(3, 280).setColumnWidth(4, 360).setColumnWidth(5, 260);
 
-  makeTab_(ss, TAB.APPLY, ['접수일시', '신청부서', '이름', '학교', '학년', '학부모번호', '내신등급', '모의고사등급', '희망일자', '희망시간', '처리상태'], []);
+  makeTab_(ss, TAB.APPLY, ['접수일시', '신청지점', '신청부서', '이름', '학교', '학년', '학부모번호', '영어학습경험', '희망일자', '희망시간', '처리상태'], []);
   ss.getSheetByName(TAB.APPLY).getRange('K2:K').setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(['접수', '연락완료', '테스트완료', '취소'], true).build()
   );
