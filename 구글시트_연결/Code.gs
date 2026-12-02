@@ -12,7 +12,7 @@
  */
 
 /* ★ 관리자 구글 로그인용 클라이언트 ID (설정방법 '관리자 로그인 켜기'에서 받은 값) ★ */
-const GOOGLE_CLIENT_ID = '';
+const GOOGLE_CLIENT_ID = '4197840181-mncdclihclall3esgc4uofdn2mo7l14t.apps.googleusercontent.com';
 
 const TAB = {
   INFO: '기본정보',
