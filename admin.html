@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>이베스트 홈페이지 관리</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Nanum+Gothic:wght@400;700;800&family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin">
+
+<!-- 로그인 화면 -->
+<section class="adm-login" id="loginView">
+  <div class="adm-login-card">
+    <img src="images/logo.png" alt="" class="adm-login-logo">
+    <h1>이베스트 홈페이지 관리</h1>
+    <p>등록된 관리자 구글 계정으로 로그인해 주세요.</p>
+    <div id="gsiButton" class="adm-gsi"></div>
+    <p class="adm-msg" id="loginMsg"></p>
+  </div>
+</section>
+
+<!-- 관리 화면 -->
+<div class="adm-app" id="appView" hidden>
+  <header class="adm-top">
+    <a class="adm-brand" href="admin.html"><img src="images/logo.png" alt=""><span>이베스트 <b>홈페이지 관리</b></span></a>
+    <div class="adm-top-right">
+      <a href="index.html" target="_blank" class="adm-link">홈페이지 보기 ↗</a>
+      <span class="adm-me" id="meLabel"></span>
+      <button type="button" class="adm-btn ghost small" id="logoutBtn">로그아웃</button>
+    </div>
+  </header>
+
+  <nav class="adm-nav" id="admNav">
+    <button type="button" data-view="edit" class="active">✏️ 보면서 고치기</button>
+    <button type="button" data-view="cards">🗂 카드 관리</button>
+    <button type="button" data-view="posts">📝 게시글</button>
+    <button type="button" data-view="cats">🏷 카테고리</button>
+    <button type="button" data-view="schedule">📅 학원일정</button>
+    <button type="button" data-view="info">☎️ 기본 정보</button>
+    <button type="button" data-view="apply">🎓 레벨테스트 신청 <i class="adm-badge" id="applyBadge" hidden></i></button>
+    <button type="button" data-view="admins" id="adminsTab" hidden>👤 관리자 계정</button>
+  </nav>
+
+  <main class="adm-main">
+    <!-- 1. 보면서 고치기 -->
+    <section class="adm-view" data-view="edit">
+      <div class="adm-editbar">
+        <div class="adm-pages" id="pageBtns"></div>
+        <div class="adm-editbar-right">
+          <div class="adm-device">
+            <button type="button" data-w="" class="active">PC</button>
+            <button type="button" data-w="390">휴대폰</button>
+          </div>
+          <span class="adm-count" id="changeCount">바뀐 곳 없음</span>
+          <button type="button" class="adm-btn ghost" id="revertBtn" title="지금 고치고 있는 글자를 처음 문구로 되돌립니다">원래 문구로</button>
+          <button type="button" class="adm-btn" id="saveEditBtn" disabled>저장하기</button>
+        </div>
+      </div>
+      <p class="adm-help">고칠 <b>글자를 클릭</b>해서 바로 고치세요. 사진은 사진 위 <b>📷 사진 바꾸기</b> 버튼으로 바꿉니다. 다 고친 뒤 <b>저장하기</b>를 누르면 홈페이지에 반영됩니다.</p>
+      <div class="adm-frame-wrap" id="frameWrap"><iframe id="editFrame" title="홈페이지 수정 화면"></iframe></div>
+    </section>
+
+    <!-- 카드 관리 -->
+    <section class="adm-view" data-view="cards" hidden>
+      <div class="adm-head">
+        <h2>카드 관리 <small>첫 화면의 초등부·중등부·학습관리 카드입니다</small></h2>
+        <button type="button" class="adm-btn" id="saveCardsBtn">저장하기</button>
+      </div>
+      <div class="adm-tabs" id="cardSecBtns"></div>
+      <p class="adm-help">카드 <b>제목</b>과 <b>설명</b>을 고치고, <b>＋ 카드 추가</b>·<b>삭제</b>·<b>▲▼</b>(순서)로 정리하세요. 설명은 <b>한 줄에 한 항목</b>씩 적습니다. 다 고친 뒤 <b>저장하기</b>를 눌러야 반영됩니다.</p>
+      <div class="adm-cards" id="cardRows"></div>
+      <button type="button" class="adm-btn ghost" id="addCardBtn">＋ 카드 추가</button>
+    </section>
+
+    <!-- 카테고리 -->
+    <section class="adm-view" data-view="cats" hidden>
+      <div class="adm-head">
+        <h2>카테고리 <small>커리큘럼 페이지 위쪽에 나오는 분류 버튼입니다</small></h2>
+        <button type="button" class="adm-btn" id="saveCatsBtn">저장하기</button>
+      </div>
+      <div class="adm-cat-list" id="catRows"></div>
+      <form class="adm-sch-add" id="catForm">
+        <input type="text" id="catName" placeholder="새 카테고리 이름 (예: 고등부)" maxlength="20" required>
+        <button type="submit" class="adm-btn ghost">＋ 추가</button>
+      </form>
+      <p class="adm-help">이름을 바꾸면 그 카테고리에 있던 글도 함께 옮겨집니다. 카테고리를 지워도 글은 지워지지 않고 <b>전체</b>에서 계속 보입니다.</p>
+    </section>
+
+    <!-- 2. 게시글 -->
+    <section class="adm-view" data-view="posts" hidden>
+      <div id="postList">
+        <div class="adm-head">
+          <h2>게시글 <small>커리큘럼 페이지에 카드로 나오는 글입니다</small></h2>
+          <button type="button" class="adm-btn" id="newPostBtn">＋ 새 글 쓰기</button>
+        </div>
+        <div class="adm-post-list" id="postRows"></div>
+      </div>
+      <div id="postEditor" hidden>
+        <div class="adm-head">
+          <h2 id="postEditorTitle">새 글 쓰기</h2>
+          <div>
+            <button type="button" class="adm-btn ghost" id="cancelPostBtn">목록으로</button>
+            <button type="button" class="adm-btn" id="savePostBtn">저장하기</button>
+          </div>
+        </div>
+        <div class="adm-post-form">
+          <label class="adm-field"><span>제목</span><input type="text" id="postTitle" maxlength="100" placeholder="예: 초등부 수업안내"></label>
+          <div class="adm-row">
+            <label class="adm-field"><span>게시판</span><select id="postBoard"><option>커리큘럼</option></select></label>
+            <label class="adm-field"><span>카테고리</span><select id="postCat"></select></label>
+            <label class="adm-field adm-check"><input type="checkbox" id="postShow" checked> 홈페이지에 보이기</label>
+          </div>
+          <div class="adm-field">
+            <span>대표 사진 (목록 카드에 보이는 사진 — 없으면 제목이 들어간 이베스트 그림으로 나옵니다)</span>
+            <div class="adm-thumb">
+              <div class="adm-thumb-img" id="thumbPreview"></div>
+              <div>
+                <button type="button" class="adm-btn ghost small" id="thumbUpBtn">사진 올리기</button>
+                <button type="button" class="adm-btn ghost small" id="thumbDelBtn">사진 빼기</button>
+              </div>
+            </div>
+          </div>
+          <div class="adm-field"><span>본문</span><div id="postBody"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 학원일정 -->
+    <section class="adm-view" data-view="schedule" hidden>
+      <div class="adm-head">
+        <h2>학원일정 <small>홈페이지 달력에 나오는 일정입니다</small></h2>
+        <button type="button" class="adm-btn" id="saveScheduleBtn">저장하기</button>
+      </div>
+      <form class="adm-sch-add" id="schForm">
+        <input type="date" id="schDate" required>
+        <select id="schType"><option>일반</option><option>초등</option><option>중등</option><option>고등</option><option>휴원</option></select>
+        <input type="text" id="schText" placeholder="일정 내용 (예: 겨울방학 특강 시작)" required maxlength="60">
+        <button type="submit" class="adm-btn ghost">＋ 추가</button>
+      </form>
+      <p class="adm-help">구분: <b>초등</b>(초록 점) · <b>중등</b>(주황 점) · <b>고등</b>(네이비 점) · <b>휴원</b>(빨간 날짜) · <b>일반</b>. 추가·삭제한 뒤 <b>저장하기</b>를 눌러야 반영됩니다.</p>
+      <div class="adm-table-wrap"><table class="adm-table" id="schTable"></table></div>
+    </section>
+
+    <!-- 4. 기본 정보 -->
+    <section class="adm-view" data-view="info" hidden>
+      <div class="adm-head">
+        <h2>기본 정보 <small>전화번호·주소 등은 모든 페이지에 한꺼번에 바뀝니다</small></h2>
+        <button type="button" class="adm-btn" id="saveInfoBtn">저장하기</button>
+      </div>
+      <div class="adm-info" id="infoForm"></div>
+    </section>
+
+    <!-- 5. 레벨테스트 신청 -->
+    <section class="adm-view" data-view="apply" hidden>
+      <div class="adm-head">
+        <h2>레벨테스트 신청 <small>상태를 바꾸면 바로 저장됩니다</small></h2>
+        <select id="applyFilter"><option value="">전체 보기</option><option>접수</option><option>연락완료</option><option>테스트완료</option><option>취소</option></select>
+      </div>
+      <div class="adm-table-wrap"><table class="adm-table" id="applyTable"></table></div>
+    </section>
+
+    <!-- 6. 관리자 계정 -->
+    <section class="adm-view" data-view="admins" hidden>
+      <div class="adm-head">
+        <h2>관리자 계정 <small>여기 등록된 구글 계정만 이 관리 사이트에 들어올 수 있습니다</small></h2>
+        <button type="button" class="adm-btn" id="saveAdminsBtn">저장하기</button>
+      </div>
+      <div class="adm-table-wrap"><table class="adm-table" id="adminTable"></table></div>
+      <button type="button" class="adm-btn ghost" id="addAdminBtn">＋ 관리자 추가</button>
+      <p class="adm-help"><b>원장</b>: 관리자 추가·삭제 가능 / <b>관리자</b>: 홈페이지 내용만 수정. 그만두신 분은 목록에서 지우고 저장하면 바로 들어올 수 없게 됩니다.</p>
+    </section>
+  </main>
+</div>
+
+<div class="adm-toast" id="toast" role="status"></div>
+<div class="adm-busy" id="busy" hidden><div><i></i><span id="busyText">저장하는 중...</span></div></div>
+<input type="file" id="filePick" accept="image/*" hidden>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+<script src="js/config.js"></script>
+<script src="js/clean.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
