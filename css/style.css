@@ -517,3 +517,19 @@ h1, h2, h3, .sec-title, .tagline, .sub-title, .page-head h1, .quick a, .hero-lef
 .card-text li, .card-text .note, .intro p, .t-card li, .director li, .check-list li, .consult-list p, .info-table td, .timeline li div, .page-lead { font-weight: 500; }
 .gnb a { font-weight: 700; }
 .card-text h3 { font-weight: 800; }
+
+/* =========================================================
+   내용별 색 구분 (참고 사이트처럼 구역마다 다른 색)
+   초등부 = 초록 / 중등부 = 파랑(네이비) / 학습관리 = 짙은 회색
+   제목 글씨는 중간 색, 카드 뒤 배경은 같은 계열의 짙은 색
+   ========================================================= */
+.sec-title.green, .sec-title.green .name, .sec-title.green .bar { color: #00591e; }
+.sec-title.navy,  .sec-title.navy .name,  .sec-title.navy .bar  { color: #003e68; }
+.sec-title.gray,  .sec-title.gray .name,  .sec-title.gray .bar  { color: #373737; }
+.cards.green { background: #002b07; }
+.cards.navy  { background: #00243d; }
+.cards.gray  { background: #3a3a3a; }
+.cards .card-text { background: #f6f6f6; }
+.cards.green .card-text { border-left-color: #3aa55c; }
+.cards.navy  .card-text { border-left-color: #3d8fd1; }
+.cards.gray  .card-text { border-left-color: var(--gold); }
