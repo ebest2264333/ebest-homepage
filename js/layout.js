@@ -40,7 +40,7 @@
       <div class="flinks"><a href="index.html">홈</a><a href="about.html">학원소개</a><a href="contact.html">오시는길</a><a href="leveltest.html">레벨테스트</a></div>
       <p class="info">
         <span>상호 : 이베스트</span><span>대표자 : <i data-info="대표자">000</i></span><span>사업자등록번호 : <i data-info="사업자등록번호">000-00-00000</i></span><br>
-        <span>본관 : <i data-info="본관주소">본관 주소를 입력하세요</i></span><span>영통관 : <i data-info="영통관주소">영통관 주소를 입력하세요</i></span><br>
+        <span>주소 : <i data-info="주소">효행로 1076-8 9층 이베스트</i></span><span>전화 : <i data-info="전화">031-226-4333</i></span><br>
         <span>이메일 : <i data-info="이메일">example@email.com</i></span>
       </p>
       <p class="copy">COPYRIGHT (c) 이베스트 ALL RIGHTS RESERVED.</p>
@@ -48,8 +48,7 @@
     <div class="call">
       <div class="sns"><a href="#" aria-label="블로그">B</a><a href="#" aria-label="인스타그램">IG</a></div>
       <h4>상담문의</h4>
-      <p><span>본관</span> <b data-info="본관전화">000-0000-0000</b></p>
-      <p><span>영통관</span> <b data-info="영통관전화">000-0000-0000</b></p>
+      <p><b data-info="전화">031-226-4333</b></p>
     </div>
   </div>
 </footer>`;

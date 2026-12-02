@@ -92,6 +92,14 @@ function applyInfo(info) {
   });
 }
 
+/* 홍보 영상: 유튜브 주소 → 화면에 넣기 */
+function applyVideo(url) {
+  const box = $("#promoVideo");
+  const id = String(url || "").match(/(?:youtu.be/|v=|embed/|shorts/)([w-]{11})/);
+  if (!box || !id) return;
+  box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id[1]}?rel=0" title="이베스트 홍보 영상" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+}
+
 function photoBox(photo, label) {
   return photo
     ? `<a class="ph has-photo" href="${esc(photo)}" target="_blank" rel="noopener" style='background-image:${esc(cssUrl(photo))}' aria-label="${esc(label)} 사진 크게 보기"></a>`
@@ -211,7 +219,6 @@ $("#levelForm")?.addEventListener("submit", async (e) => {
   data.time = $$('input[name="time"]:checked', f).map((c) => c.value);
 
   const missing = [];
-  if (!data.branch) missing.push("신청 지점");
   if (!data.dept) missing.push("신청부서");
   if (!data.name?.trim()) missing.push("이름");
   if (!data.school?.trim()) missing.push("학교");
@@ -250,6 +257,7 @@ $("#levelForm")?.addEventListener("submit", async (e) => {
     const data = await res.json();
     if (!data.ok) throw new Error("시트 응답 오류");
     applyInfo(data.info || {});
+    applyVideo((data.info || {})["홍보영상"]);
     applyCards(data.cards || []);
     if (Array.isArray(data.schedule)) schedule = data.schedule;
     maybeOpenPopup(data.info || {});

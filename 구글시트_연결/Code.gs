@@ -72,7 +72,7 @@ function doPost(e) {
   if (d.website) return json_({ ok: true });
 
   const clean = (v, max) => String(v || '').replace(/^[=+\-@]/, "'$&").slice(0, max || 100).trim();
-  const required = { 신청지점: d.branch, 신청부서: d.dept, 이름: d.name, 학교: d.school, 학년: d.grade, 학부모번호: d.phone, 희망일자: d.date };
+  const required = { 신청부서: d.dept, 이름: d.name, 학교: d.school, 학년: d.grade, 학부모번호: d.phone, 희망일자: d.date };
   const missing = Object.keys(required).filter((k) => !String(required[k] || '').trim());
   if (missing.length) return json_({ ok: false, error: '빠진 항목: ' + missing.join(', ') });
 
@@ -83,7 +83,7 @@ function doPost(e) {
     const sheet = ss.getSheetByName(TAB.APPLY) || ss.insertSheet(TAB.APPLY);
     const row = [
       new Date(),
-      clean(d.branch, 10),
+      clean(d.branch || '이베스트', 10),
       clean(d.dept, 10),
       clean(d.name, 30),
       clean(d.school, 40),
@@ -109,8 +109,8 @@ function notify_(ss, row) {
   const [, branch, dept, name, school, grade, phone, , date, time] = row;
   MailApp.sendEmail({
     to,
-    subject: `[이베스트] 레벨테스트 신청 - ${name} (${branch} ${dept})`,
-    body: `새 레벨테스트 신청이 들어왔습니다.\n\n지점: ${branch} / 부서: ${dept}\n이름: ${name}\n학교/학년: ${school} ${grade}학년\n학부모 번호: ${phone}\n희망 일자: ${date}\n희망 시간: ${time}\n\n자세한 내용은 구글 시트 '${TAB.APPLY}' 탭에서 확인하세요.\n${ss.getUrl()}`,
+    subject: `[이베스트] 레벨테스트 신청 - ${name} (${dept})`,
+    body: `새 레벨테스트 신청이 들어왔습니다.\n\n부서: ${dept}\n이름: ${name}\n학교/학년: ${school} ${grade}학년\n학부모 번호: ${phone}\n희망 일자: ${date}\n희망 시간: ${time}\n\n자세한 내용은 구글 시트 '${TAB.APPLY}' 탭에서 확인하세요.\n${ss.getUrl()}`,
   });
 }
 
@@ -122,13 +122,12 @@ function setup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
 
   makeTab_(ss, TAB.INFO, ['항목', '값', '설명'], [
-    ['본관전화', '000-0000-0000', ''],
-    ['영통관전화', '000-0000-0000', ''],
+    ['전화', '031-226-4333', ''],
     ['대표자', '000', ''],
-    ['본관주소', '본관 주소를 입력하세요', ''],
-    ['영통관주소', '영통관 주소를 입력하세요', ''],
+    ['주소', '효행로 1076-8 9층 이베스트', ''],
     ['이메일', 'example@email.com', '홈페이지 맨 아래에 보이는 메일'],
     ['사업자등록번호', '000-00-00000', ''],
+    ['홍보영상', '', '첫 화면 영상 — 유튜브 주소를 붙여 넣으세요 (비우면 영상 자리만 보임)'],
     ['팝업표시', '예', '예 / 아니오 — 홈페이지 첫 화면에 학원일정 달력을 띄울지'],
     ['신청알림메일', '', '레벨테스트 신청 알림을 받을 메일 (홈페이지에는 보이지 않음)'],
   ]);

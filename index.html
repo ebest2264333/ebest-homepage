@@ -8,7 +8,8 @@
   <title>이베스트 | 초·중등 영어학원</title>
   <meta name="description" content="Stepping stone for the global leaders — 읽고, 쓰고, 생각하는 영어. 이베스트 영어학원">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&family=Noto+Sans+KR:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="home">
@@ -29,8 +30,7 @@
     <a href="#elementary" class="more">MORE &gt;</a>
     <div class="hero-call">
       <p class="label">📞 상담</p>
-      <p>본관 | <b data-info="본관전화">000-0000-0000</b></p>
-      <p>영통관 | <b data-info="영통관전화">000-0000-0000</b></p>
+      <p><b data-info="전화">031-226-4333</b></p>
     </div>
   </div>
   <div class="hero-slider" id="heroSlider" data-slider>
@@ -44,17 +44,17 @@
 <!-- ============ 3. QUICK MENU ============ -->
 <nav class="quick">
   <ul>
-    <li><a href="#elementary"><span class="ico">✎</span><span class="txt">초등부<span class="bar">|</span>커리큘럼</span></a></li>
-    <li><a href="#middle"><span class="ico">📖</span><span class="txt">중등부<span class="bar">|</span>커리큘럼</span></a></li>
-    <li><a href="#care"><span class="ico">⭐</span><span class="txt">이베스트<span class="bar">|</span>학습관리</span></a></li>
+    <li><a href="#elementary"><span class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10h20a4 4 0 0 1 4 4v26H12a4 4 0 0 1-4-4z"/><path d="M8 36a4 4 0 0 1 4-4h20"/><path d="M13 16h12M13 21h8"/><rect x="27" y="5" width="15" height="13" rx="2" fill="var(--navy-deep)"/><path d="M31 15l3.5-7 3.5 7M32.2 12.5h4.6"/></svg></span><span class="txt">초등부<span class="bar">|</span>커리큘럼</span></a></li>
+    <li><a href="#middle"><span class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 8H10v34h24V22"/><path d="M15 11l2-5 2 5M15.8 9h2.4M21 8.5h4M23 6.5v4"/><path d="M15 20h12M15 25h10M15 30h8M15 35h6"/><path d="M38 6l4 4-14 16-5 1 1-5z"/></svg></span><span class="txt">중등부<span class="bar">|</span>커리큘럼</span></a></li>
+    <li><a href="#care"><span class="ico"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18l20-9 20 9-20 9z"/><path d="M12 22v10c0 3 5 6 12 6s12-3 12-6V22"/><path d="M44 18v10"/></svg></span><span class="txt">이베스트<span class="bar">|</span>학습관리</span></a></li>
   </ul>
 </nav>
 
-<!-- ============ 4. TAGLINE + BANNER ============ -->
+<!-- ============ 4. 문구 + 홍보 영상 ============ -->
 <p class="tagline reveal">읽고, 쓰고, 생각하는 영어 <b>'이베스트'</b></p>
-<div class="banner ph reveal">
-  <h2>e-best Level Test</h2>
-  <div class="ph-row"><div>레벨 진단 이미지</div><div>교재 이미지</div><div>리포트 이미지</div></div>
+<!-- 영상: 구글 시트 기본정보의 '홍보영상' 칸에 유튜브 주소를 넣으면 이 자리에 나옵니다 -->
+<div class="promo-video reveal" id="promoVideo">
+  <div class="ph"><span>홍보 영상 자리<br><small>유튜브 주소를 넣으면 영상이 나옵니다</small></span></div>
 </div>
 
 <!-- ============ 5. 초등부 ============ -->
@@ -87,8 +87,8 @@
       <div class="ph"><span>단어 테스트 사진</span></div>
     </article>
     <article class="card reveal">
-      <div class="card-text"><h3>6. 정기 레벨 테스트</h3>
-        <ul><li>정기 평가로 실력 변화를 확인</li><li>결과에 따라 반과 학습 목표 조정</li></ul></div>
+      <div class="card-text"><h3>6. NELT 정기 레벨테스트 (연 2회)</h3>
+        <ul><li>연 2회 NELT 정기 평가로 실력 변화를 확인</li><li>결과에 따라 반과 학습 목표 조정</li></ul></div>
       <div class="ph"><span>평가지 사진</span></div>
     </article>
   </div>
@@ -160,18 +160,11 @@
 <section class="leveltest" id="leveltest">
   <div class="head">
     <h2>레벨테스트 신청</h2>
-    <p>본관 | <span data-info="본관전화">000-0000-0000</span> &nbsp; 영통관 | <span data-info="영통관전화">000-0000-0000</span></p>
+    <p>상담전화 | <span data-info="전화">031-226-4333</span></p>
     <p>(온라인으로 신청하신 후, 예약된 일정에 맞춰 학원에 방문해 주시면 레벨테스트가 진행됩니다.)</p>
   </div>
 
   <form class="form" id="levelForm" novalidate>
-    <div class="field">
-      <div class="field-head"><span class="lbl req">신청 지점</span><small>방문하실 지점을 선택해 주세요</small></div>
-      <div class="choice">
-        <label><input type="radio" name="branch" value="본관" required> 본관</label>
-        <label><input type="radio" name="branch" value="영통관"> 영통관</label>
-      </div>
-    </div>
     <div class="field">
       <div class="field-head"><span class="lbl req">신청부서</span><small>테스트를 보기 원하시는 부서를 선택해 주세요</small></div>
       <div class="choice">
