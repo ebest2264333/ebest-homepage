@@ -628,19 +628,68 @@
      5. 학원일정
      ========================================================= */
   let schState = [];
+  const DASH = "대시보드";
   function initSchedule() {
     schState = (D.schedule || []).map((x) => ({ ...x }));
     renderSchedule();
+    renderDash();
   }
   function renderSchedule() {
     schState.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
     const today = new Date().toISOString().slice(0, 10);
-    $("#schTable").innerHTML = `<thead><tr><th>날짜</th><th>구분</th><th>내용</th><th></th></tr></thead><tbody>` +
-      (schState.length ? schState.map((x, i) => `<tr class="${x.date < today ? "past" : ""}">
+    $("#schTable").innerHTML = `<thead><tr><th>날짜</th><th>구분</th><th>내용</th><th>출처</th><th></th></tr></thead><tbody>` +
+      (schState.length ? schState.map((x, i) => `<tr class="${x.date < today ? "past" : ""}${x.src === DASH ? " dash" : ""}">
         <td>${esc(x.date)}</td><td><i class="adm-type t-${esc(x.type)}">${esc(x.type)}</i></td><td>${esc(x.text)}</td>
-        <td><button type="button" class="adm-btn ghost small adm-del" data-i="${i}">삭제</button></td></tr>`).join("")
-        : `<tr><td colspan="4" class="adm-empty">일정이 없습니다.</td></tr>`) + "</tbody>";
+        <td>${x.src === DASH ? '<i class="adm-chip">대시보드</i>' : '<i class="adm-chip gray">직접 입력</i>'}</td>
+        <td>${x.src === DASH ? "" : `<button type="button" class="adm-btn ghost small adm-del" data-i="${i}">삭제</button>`}</td></tr>`).join("")
+        : `<tr><td colspan="5" class="adm-empty">일정이 없습니다.</td></tr>`) + "</tbody>";
   }
+
+  /* ---------- 대시보드 학사일정 연동 (제외할 구분 체크) ---------- */
+  function renderDash() {
+    const info = D.info || {};
+    const on = (info["대시보드연동"] || "예") !== "아니오";
+    const skip = String("일정제외구분" in info ? info["일정제외구분"] : "시험").split(/[,，\n]/).map((s) => s.trim()).filter(Boolean);
+    const cats = [...new Set([...(D.dashCats || ["시험", "보강", "휴원", "방학", "행사", "기타"]), ...skip])];
+    const n = schState.filter((x) => x.src === DASH).length;
+    $("#dashPanel").innerHTML = `
+      <div class="adm-dash-head">
+        <label class="adm-switch"><input type="checkbox" id="dashOn" ${on ? "checked" : ""}><span></span> <b>대시보드 학사일정 자동 연동</b></label>
+        <small>${on ? `대시보드에서 일정을 저장하면 바로 홈페이지 달력에 들어갑니다. (지금 ${n}칸)` : "꺼져 있습니다. 직접 넣은 일정만 홈페이지에 나옵니다."}</small>
+        <button type="button" class="adm-btn ghost small" id="dashNow" ${on ? "" : "disabled"}>↻ 지금 다시 받기</button>
+      </div>
+      <div class="adm-dash-cats${on ? "" : " off"}">
+        <span>홈페이지에 <b>안 보일</b> 구분:</span>
+        ${cats.map((c) => `<label class="adm-tick"><input type="checkbox" value="${esc(c)}" ${skip.includes(c) ? "checked" : ""} ${on ? "" : "disabled"}> ${esc(c)}</label>`).join("")}
+      </div>
+      <p class="adm-dash-note">이베스트·공통 일정만 가져옵니다 (아이콘 학원 일정은 항상 빠짐). 휴원·방학은 빨간 날짜로 표시됩니다.</p>`;
+  }
+  async function saveDash(info, msg) {
+    const j = await run("대시보드 일정 다시 받는 중...", () => api("saveInfo", { info }));
+    if (!j) return renderDash();
+    Object.assign(D.info, info);
+    if (j.schedule) { D.schedule = j.schedule; schState = schState.filter((x) => x.src !== DASH).concat(j.schedule.filter((x) => x.src === DASH)); renderSchedule(); }
+    if (j.sync && j.sync.ok === false) toast("설정은 저장했지만 대시보드를 읽지 못했습니다: " + (j.sync.error || ""), true);
+    else toast(msg);
+    renderDash();
+  }
+  $("#dashPanel").addEventListener("change", (e) => {
+    if (e.target.id === "dashOn") return saveDash({ 대시보드연동: e.target.checked ? "예" : "아니오" }, e.target.checked ? "대시보드 연동을 켰습니다." : "대시보드 연동을 껐습니다.");
+    if (e.target.closest(".adm-dash-cats")) {
+      const skip = $$(".adm-dash-cats input:checked").map((x) => x.value).join(", ");
+      saveDash({ 일정제외구분: skip }, skip ? `'${skip}' 일정은 홈페이지에서 뺍니다.` : "대시보드 일정을 모두 홈페이지에 넣습니다.");
+    }
+  });
+  $("#dashPanel").addEventListener("click", async (e) => {
+    if (e.target.id !== "dashNow") return;
+    const j = await run("대시보드 일정 다시 받는 중...", () => api("syncDashboard"), "대시보드 일정을 다시 받았습니다.");
+    if (!j) return;
+    D.dashCats = j.dashCats || D.dashCats;
+    D.schedule = j.schedule;
+    schState = schState.filter((x) => x.src !== DASH).concat(j.schedule.filter((x) => x.src === DASH));
+    renderSchedule();
+    renderDash();
+  });
   $("#schForm").addEventListener("submit", (e) => {
     e.preventDefault();
     schState.push({ date: $("#schDate").value, type: $("#schType").value, text: $("#schText").value.trim() });
@@ -675,7 +724,8 @@
   ];
   function renderInfo() {
     const info = D.info || {};
-    const keys = [...INFO_FIELDS.map((f) => f[0]), ...Object.keys(info).filter((k) => !INFO_FIELDS.some((f) => f[0] === k))];
+    const HIDE = ["대시보드연동", "일정제외구분"]; // 학원일정 메뉴에서 설정
+    const keys = [...INFO_FIELDS.map((f) => f[0]), ...Object.keys(info).filter((k) => !INFO_FIELDS.some((f) => f[0] === k) && !HIDE.includes(k))];
     $("#infoForm").innerHTML = keys.map((k) => {
       const f = INFO_FIELDS.find((x) => x[0] === k) || [k, k, ""];
       const v = info[k] ?? "";

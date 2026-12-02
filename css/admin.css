@@ -32,7 +32,7 @@ body.admin [hidden] { display: none !important; }
 /* 위쪽 바 */
 .adm-top { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #17335f; color: #fff; padding: 10px 24px; }
 .adm-brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-size: 17px; }
-.adm-brand img { height: 30px; background: #fff; border-radius: 6px; padding: 3px 6px; }
+.adm-brand img { height: 34px; }
 .adm-brand b { color: #f5c518; }
 .adm-top-right { display: flex; align-items: center; gap: 14px; font-size: 14px; }
 .adm-link { color: #fff; text-decoration: none; opacity: .9; }
@@ -215,3 +215,23 @@ body.admin [hidden] { display: none !important; }
   .adm-info { grid-template-columns: 1fr; }
   .adm-frame-wrap { height: 70vh; }
 }
+
+/* 대시보드 일정 연동 */
+.adm-dash { background: #fff; border: 1px solid #dde3ec; border-left: 5px solid #1f6fd1; border-radius: 12px; padding: 16px 18px; margin-bottom: 22px; }
+.adm-dash-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.adm-dash-head small { color: #6b7588; flex: 1; min-width: 200px; }
+.adm-switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 15px; }
+.adm-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.adm-switch span { position: relative; width: 42px; height: 24px; border-radius: 12px; background: #c6cfdd; transition: .2s; flex: none; }
+.adm-switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.adm-switch input:checked + span { background: #1f6fd1; }
+.adm-switch input:checked + span::after { left: 21px; }
+.adm-switch input:focus-visible + span { outline: 2px solid #1f6fd1; outline-offset: 2px; }
+.adm-dash-cats { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; font-size: 14px; color: #3c4658; }
+.adm-dash-cats.off { opacity: .45; }
+.adm-tick { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 1px solid #cfd6e2; border-radius: 20px; background: #fff; cursor: pointer; font-weight: 700; }
+.adm-tick:has(input:checked) { background: #fde4e2; border-color: #f2b8b3; color: #b3261e; text-decoration: line-through; }
+.adm-dash-note { margin-top: 10px; font-size: 13px; color: #7a8496; }
+.adm-sub { font-size: 17px; font-weight: 800; color: #17335f; margin: 0 0 10px; }
+.adm-sub small { font-size: 13px; font-weight: 500; color: #7a8496; margin-left: 6px; }
+.adm-table tr.dash td { background: #f7faff; }

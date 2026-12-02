@@ -4,8 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>이베스트 홈페이지 관리</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+  <title>⚙ 관리자 | 이베스트 홈페이지</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-admin-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/favicon-admin-192.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Nanum+Gothic:wght@400;700;800&family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css">
@@ -137,13 +138,15 @@
         <h2>학원일정 <small>홈페이지 달력에 나오는 일정입니다</small></h2>
         <button type="button" class="adm-btn" id="saveScheduleBtn">저장하기</button>
       </div>
+      <div class="adm-dash" id="dashPanel"></div>
+      <h3 class="adm-sub">직접 넣는 일정 <small>대시보드에 없는 일정만 여기서 추가하세요</small></h3>
       <form class="adm-sch-add" id="schForm">
         <input type="date" id="schDate" required>
         <select id="schType"><option>일반</option><option>초등</option><option>중등</option><option>고등</option><option>휴원</option></select>
         <input type="text" id="schText" placeholder="일정 내용 (예: 겨울방학 특강 시작)" required maxlength="60">
         <button type="submit" class="adm-btn ghost">＋ 추가</button>
       </form>
-      <p class="adm-help">구분: <b>초등</b>(초록 점) · <b>중등</b>(주황 점) · <b>고등</b>(네이비 점) · <b>휴원</b>(빨간 날짜) · <b>일반</b>. 추가·삭제한 뒤 <b>저장하기</b>를 눌러야 반영됩니다.</p>
+      <p class="adm-help">구분: <b>초등</b>(초록 점) · <b>중등</b>(주황 점) · <b>고등</b>(네이비 점) · <b>휴원</b>(빨간 날짜) · <b>일반</b>. 추가·삭제한 뒤 <b>저장하기</b>를 눌러야 반영됩니다. <b>대시보드</b> 표시가 붙은 일정은 대시보드에서 고치면 자동으로 바뀝니다.</p>
       <div class="adm-table-wrap"><table class="adm-table" id="schTable"></table></div>
     </section>
 

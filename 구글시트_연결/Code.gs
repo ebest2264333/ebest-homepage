@@ -31,6 +31,13 @@ const PRIVATE_KEYS = ['신청알림메일'];
 const APPLY_STATUS = ['접수', '연락완료', '테스트완료', '취소'];
 const SESSION_HOURS = 6;
 
+/* 대시보드(학사일정) 연동 */
+const DASH_DB = 'https://ebest-b41ce-default-rtdb.asia-southeast1.firebasedatabase.app';
+const DASH_CODE = 'icon-3s3t5o2u6q1e2nux6r1y1l3w';
+const DASH_ACADEMY = 'ebest';
+const DASH_SRC = '대시보드';
+const DASH_DEFAULT_CATS = ['시험', '보강', '휴원', '방학', '행사', '기타'];
+
 /* =========================================================
    홈페이지 → 내용 읽기 (누구나)
    ========================================================= */
@@ -72,6 +79,8 @@ function doPost(e) {
   try {
     if (!d.action || d.action === 'apply') return json_(apply_(d));
     if (d.action === 'login') return json_(login_(d.idToken));
+    // 대시보드에서 학사일정이 바뀌었다는 신호 (내용은 오지 않고, 여기서 대시보드를 직접 다시 읽음)
+    if (d.action === 'dashSync') { const r = syncDashboard_(); return json_({ ok: !!r.ok }); }
 
     const me = session_(d.token);
     if (!me) return json_({ ok: false, error: '로그인이 필요합니다.', relogin: true });
@@ -98,6 +107,7 @@ function adminAction_(d, me) {
       out.info = readInfo_(ss);
       out.posts = readPosts_(ss);
       out.cards = readCards_(ss);
+      out.dashCats = dashCats_();
       out.applications = readApplications_(ss);
       out.me = me;
       if (me.role === '원장') out.admins = readAdmins_(ss);
@@ -116,6 +126,11 @@ function adminAction_(d, me) {
       Object.keys(info).forEach((key) => {
         upsert_(ss, TAB.INFO, key, [key, cell_(info[key]), infoNote_(ss, key)]);
       });
+      if ('일정제외구분' in info || '대시보드연동' in info) {
+        let sync = null;
+        try { sync = syncDashboardCore_(ss); } catch (err) { sync = { ok: false, error: String(err.message || err) }; }
+        return { ok: true, sync, schedule: readSchedule_(ss) };
+      }
       return { ok: true };
     }
     case 'uploadImage': {
@@ -128,14 +143,16 @@ function adminAction_(d, me) {
       return { ok: true };
     }
     case 'saveSchedule': {
-      const list = (d.schedule || []).filter((x) => x && x.date && x.text);
-      const sh = sheet_(ss, TAB.SCHEDULE);
-      if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).clearContent();
-      if (list.length) {
-        sh.getRange(2, 1, list.length, 1).setNumberFormat('@');
-        sh.getRange(2, 1, list.length, 3).setValues(list.map((x) => [String(x.date).slice(0, 10), x.type || '일반', cell_(x.text)]));
-      }
+      const list = (d.schedule || []).filter((x) => x && x.date && x.text && x.src !== DASH_SRC);
+      const dash = readSchedule_(ss).filter((x) => x.src === DASH_SRC).map((x) => [x.date, x.type, cell_(x.text), DASH_SRC]);
+      const all = list.map((x) => [String(x.date).slice(0, 10), x.type || '일반', cell_(x.text), '']).concat(dash)
+        .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+      writeSchedule_(ss, all);
       return { ok: true };
+    }
+    case 'syncDashboard': {
+      const r = syncDashboardCore_(ss);
+      return { ok: true, sync: r, schedule: readSchedule_(ss), dashCats: dashCats_() };
     }
     case 'savePost': {
       const p = d.post || {};
@@ -320,11 +337,14 @@ function setup() {
     ['팝업표시', '예', '예 / 아니오 — 첫 화면에 학원일정 달력을 띄울지'],
     ['신청알림메일', '', '레벨테스트 신청 알림을 받을 메일 (홈페이지에는 보이지 않음)'],
   ]);
-  ['홍보영상', '팝업표시', '신청알림메일'].forEach((k) => {
-    if (!(k in readInfo_(ss))) upsert_(ss, TAB.INFO, k, [k, k === '팝업표시' ? '예' : '', '']);
+  const infoDefaults = { 홍보영상: ['', ''], 팝업표시: ['예', ''], 신청알림메일: ['', ''],
+    대시보드연동: ['예', '예 / 아니오 — 대시보드 학사일정을 홈페이지 달력에 자동으로 넣을지'],
+    일정제외구분: ['시험', '홈페이지에 안 보일 대시보드 일정 구분 (관리 사이트에서 체크)'] };
+  Object.keys(infoDefaults).forEach((k) => {
+    if (!(k in readInfo_(ss))) upsert_(ss, TAB.INFO, k, [k, infoDefaults[k][0], infoDefaults[k][1]]);
   });
 
-  makeTab_(ss, TAB.SCHEDULE, ['날짜', '구분', '내용'], [
+  makeTab_(ss, TAB.SCHEDULE, ['날짜', '구분', '내용', '출처'], [
     ['2026-12-07', '초등', '12월 레벨테스트 주간'],
     ['2026-12-14', '중등', '중등 기말고사 대비 특강'],
     ['2026-12-19', '일반', '달러 파티'],
@@ -349,6 +369,11 @@ function setup() {
   makeTab_(ss, TAB.APPLY, ['접수일시', '신청지점', '신청부서', '이름', '학교', '학년', '학부모번호', '영어학습경험', '희망일자', '희망시간', '처리상태'], []);
   makeTab_(ss, TAB.ADMINS, ['이메일', '이름', '권한 (원장/관리자)'], [[Session.getEffectiveUser().getEmail().toLowerCase(), '원장', '원장']]);
   folder_();
+  // 대시보드 일정 10분마다 맞추기
+  if (!ScriptApp.getProjectTriggers().some((t) => t.getHandlerFunction() === 'syncDashboard')) {
+    ScriptApp.newTrigger('syncDashboard').timeBased().everyMinutes(10).create();
+  }
+  try { syncDashboardCore_(ss); } catch (err) { Logger.log('대시보드 일정 연동 실패: ' + err); }
   CacheService.getScriptCache().remove('public');
 
   const first = ss.getSheets()[0];
@@ -362,6 +387,112 @@ function defaultPosts_() {
     ['p-mid', '커리큘럼', '중등부', '중등부 수업안내', '', '<h2>중등부 수업안내</h2><p>학교별 내신 대비와 문법·구문 독해를 함께 잡습니다. (임시 내용)</p><ul><li>교과서·부교재 분석 내신 대비</li><li>서술형 대비 쓰기 훈련</li><li>주 3회 / 회당 120분 (임시)</li></ul>', 2, '예', now, now],
     ['p-level', '커리큘럼', '레벨 안내', '이베스트 레벨 안내', '', '<h2>이베스트 레벨 안내</h2><p>입학 레벨테스트 결과에 따라 반이 배정되고, 연 2회 NELT 정기 레벨테스트로 실력 변화를 확인합니다. (임시 내용)</p><table><thead><tr><th>단계</th><th>대상</th><th>주요 내용</th></tr></thead><tbody><tr><td><strong>Starter</strong></td><td>초1~2</td><td>알파벳·파닉스, 기초 단어</td></tr><tr><td><strong>Basic</strong></td><td>초2~4</td><td>기초 리딩, 문장 만들기</td></tr><tr><td><strong>Intermediate</strong></td><td>초4~6</td><td>원서 리딩, 기초 문법, 영어 일기</td></tr><tr><td><strong>Advanced</strong></td><td>초6~중1</td><td>구문 독해, 문법 심화</td></tr><tr><td><strong>Middle</strong></td><td>중1~3</td><td>내신 대비, 서술형, 수능형 독해 기초</td></tr></tbody></table>', 3, '예', now, now],
   ];
+}
+
+/* =========================================================
+   대시보드(학사일정) → 홈페이지 학원일정 자동 연동
+   - 대시보드에서 일정을 저장하면 신호(dashSync)가 와서 바로 다시 읽고, 10분마다 한 번 더 맞춥니다.
+   - 이베스트·공통 일정만 가져오고, 관리 사이트에서 체크한 구분(기본: 시험)은 뺍니다.
+   - 대시보드에서 온 줄은 '학원일정' 탭 '출처' 칸에 '대시보드'라고 적히며, 관리 사이트에서 직접 넣은 일정은 그대로 둡니다.
+   ========================================================= */
+function syncDashboard() { // 트리거·직접 실행용
+  return syncDashboard_();
+}
+
+function syncDashboard_() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(25000)) return { ok: false, error: '잠시 후 다시 시도해 주세요.' };
+  try {
+    return syncDashboardCore_(SpreadsheetApp.getActiveSpreadsheet());
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function dashFetch_(path) {
+  const url = DASH_DB + '/academies/' + encodeURIComponent(DASH_CODE) + '/shared/' + path + '.json';
+  let res = null;
+  try {
+    res = UrlFetchApp.fetch(url, { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+  } catch (e) { res = null; }
+  if (!res || res.getResponseCode() >= 400) res = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+  if (res.getResponseCode() >= 400) throw new Error('대시보드 일정을 읽지 못했습니다 (' + res.getResponseCode() + ')');
+  return JSON.parse(res.getContentText() || 'null');
+}
+
+function dashSkip_(info) {
+  const v = Object.prototype.hasOwnProperty.call(info, '일정제외구분') ? info['일정제외구분'] : '시험';
+  return String(v || '').split(/[,，\n]/).map((s) => s.trim()).filter(Boolean);
+}
+
+function dashCats_() {
+  try {
+    const v = JSON.parse(PropertiesService.getScriptProperties().getProperty('DASH_CATS') || 'null');
+    if (Array.isArray(v) && v.length) return v;
+  } catch (e) { /* 무시 */ }
+  return DASH_DEFAULT_CATS.slice();
+}
+
+/* 'YYYY-MM-DD' 시작~끝 날짜를 하루씩 펼침 (최대 62일) */
+function dashDays_(start, end) {
+  const s = String(start || '').slice(0, 10), e = String(end || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return [];
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(e) || e <= s) return [s];
+  const out = [];
+  const d = new Date(s + 'T00:00:00Z');
+  for (let i = 0; i < 62; i++) {
+    const iso = d.toISOString().slice(0, 10);
+    if (iso > e) break;
+    out.push(iso);
+    d.setUTCDate(d.getUTCDate() + 1);
+  }
+  return out;
+}
+
+function syncDashboardCore_(ss) {
+  const info = readInfo_(ss);
+  if (String(info['대시보드연동'] || '예').trim() === '아니오') return { ok: true, skipped: true };
+  const raw = dashFetch_('calendar');
+  const tomb = dashFetch_('calendarTombstones') || {};
+  const list = (Array.isArray(raw) ? raw : Object.keys(raw || {}).map((k) => raw[k]))
+    .filter((ev) => ev && ev.start && tomb[String(ev.id)] == null);
+
+  // 대시보드에 있는 구분 목록을 기억 (관리 사이트 체크 칸에 쓰임)
+  const cats = DASH_DEFAULT_CATS.slice();
+  list.forEach((ev) => { const c = String(ev.cat || '기타').trim(); if (c && cats.indexOf(c) < 0) cats.push(c); });
+  PropertiesService.getScriptProperties().setProperty('DASH_CATS', JSON.stringify(cats));
+
+  const skip = dashSkip_(info);
+  const rows = [];
+  list.forEach((ev) => {
+    if (ev.a !== 'all' && ev.a !== DASH_ACADEMY) return; // 아이콘 학원 일정은 가져오지 않음
+    const cat = String(ev.cat || '기타').trim();
+    if (skip.indexOf(cat) >= 0) return;
+    const title = String(ev.title || '').trim();
+    if (!title) return;
+    const type = (cat === '휴원' || cat === '방학') ? '휴원' : (['초등', '중등', '고등'].indexOf(ev.dept) >= 0 ? ev.dept : '일반');
+    dashDays_(ev.start, ev.end).forEach((day) => rows.push([day, type, cell_(title), DASH_SRC]));
+  });
+
+  const manual = readSchedule_(ss).filter((x) => x.src !== DASH_SRC).map((x) => [x.date, x.type, cell_(x.text), '']);
+  const all = manual.concat(rows).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  const before = JSON.stringify(readSchedule_(ss).map((x) => [x.date, x.type, x.text, x.src]).sort());
+  const after = JSON.stringify(all.map((r) => [r[0], r[1], String(r[2]).replace(/^'/, ''), r[3]]).sort());
+  if (before !== after) {
+    writeSchedule_(ss, all);
+    CacheService.getScriptCache().remove('public');
+  }
+  return { ok: true, count: rows.length, changed: before !== after };
+}
+
+function writeSchedule_(ss, all) {
+  const sh = sheet_(ss, TAB.SCHEDULE);
+  if (!String(sh.getRange(1, 4).getValue()).trim()) sh.getRange(1, 4).setValue('출처').setFontWeight('bold').setBackground('#17335f').setFontColor('#ffffff');
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, Math.max(4, sh.getLastColumn())).clearContent();
+  if (all.length) {
+    sh.getRange(2, 1, all.length, 1).setNumberFormat('@');
+    sh.getRange(2, 1, all.length, 4).setValues(all);
+  }
 }
 
 /* ---------------- 읽기 도우미 ---------------- */
@@ -382,6 +513,7 @@ function readSchedule_(ss) {
       date: r[0] instanceof Date ? Utilities.formatDate(r[0], tz, 'yyyy-MM-dd') : String(r[0]).trim().slice(0, 10),
       type: String(r[1]).trim() || '일반',
       text: String(r[2]).trim(),
+      src: String(r[3] == null ? '' : r[3]).trim(),
     }))
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }
