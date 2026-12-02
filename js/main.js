@@ -95,7 +95,7 @@ function applyInfo(info) {
 /* 홍보 영상: 유튜브 주소 → 화면에 넣기 */
 function applyVideo(url) {
   const box = $("#promoVideo");
-  const id = String(url || "").match(/(?:youtu.be/|v=|embed/|shorts/)([w-]{11})/);
+  const id = String(url || "").match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
   if (!box || !id) return;
   box.hidden = false;
   box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id[1]}?rel=0" title="이베스트 홍보 영상" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;

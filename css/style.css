@@ -120,7 +120,7 @@ img { max-width: 100%; display: block; }
 .card-text li::before { content: "-"; position: absolute; left: 0; }
 .card-text .note { font-size: 12px; color: var(--muted); margin-top: 30px; }
 .card .ph { min-height: 280px; }
-.gray .card-text { display: flex; flex-direction: column; justify-content: center; }
+.gray .card-text, .care .card-text { display: flex; flex-direction: column; justify-content: center; }
 
 /* ---------------- CTA ---------------- */
 .cta { height: 376px; background: linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.35)), linear-gradient(135deg, #0c1f3f, #2a4f86); color: #fff; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 10px; background-size: cover; }
@@ -519,17 +519,71 @@ h1, h2, h3, .sec-title, .tagline, .sub-title, .page-head h1, .quick a, .hero-lef
 .card-text h3 { font-weight: 800; }
 
 /* =========================================================
-   내용별 색 구분 (참고 사이트처럼 구역마다 다른 색)
-   초등부 = 초록 / 중등부 = 파랑(네이비) / 학습관리 = 짙은 회색
-   제목 글씨는 중간 색, 카드 뒤 배경은 같은 계열의 짙은 색
+   내용별 색 구분 — 이베스트 색(네이비·옐로우) 계열
+   초등부 = 밝은 파랑 / 중등부 = 네이비 / 학습관리 = 옐로우(골드)
+   제목 글씨는 그 색, 카드 뒤 배경은 같은 계열의 짙은 색
    ========================================================= */
-.sec-title.green, .sec-title.green .name, .sec-title.green .bar { color: #00591e; }
-.sec-title.navy,  .sec-title.navy .name,  .sec-title.navy .bar  { color: #003e68; }
-.sec-title.gray,  .sec-title.gray .name,  .sec-title.gray .bar  { color: #373737; }
-.cards.green { background: #002b07; }
-.cards.navy  { background: #00243d; }
-.cards.gray  { background: #3a3a3a; }
+:root { --elem: #1f6fd1; --elem-deep: #0f3a73; --mid: #17335f; --mid-deep: #0c1f3f; --care: #c4900f; --care-deep: #1e2533; }
+.sec-title.elem, .sec-title.elem .name, .sec-title.elem .bar { color: var(--elem); }
+.sec-title.mid,  .sec-title.mid .name,  .sec-title.mid .bar  { color: var(--mid); }
+.sec-title.care, .sec-title.care .name, .sec-title.care .bar { color: var(--care); }
+.sec-title .bar { font-weight: 200; }
+.cards.elem { background: var(--elem-deep); }
+.cards.mid  { background: var(--mid-deep); }
+.cards.care { background: var(--care-deep); }
 .cards .card-text { background: #f6f6f6; }
-.cards.green .card-text { border-left-color: #3aa55c; }
-.cards.navy  .card-text { border-left-color: #3d8fd1; }
-.cards.gray  .card-text { border-left-color: var(--gold); }
+.cards.elem .card-text { border-left-color: #5fb0ff; }
+.cards.mid  .card-text { border-left-color: var(--gold); }
+.cards.care .card-text { border-left-color: var(--gold); }
+.cards.elem .card-text h3 { color: var(--elem-deep); }
+.cards.mid  .card-text h3 { color: var(--mid); }
+.cards.care .card-text h3 { color: #222; }
+
+/* =========================================================
+   사진이 아직 없는 칸: 빈 회색 대신 이베스트 디자인 그림으로 채움
+   (실제 사진을 넣으면 자동으로 사진이 대신 보입니다)
+   ========================================================= */
+.ph:not(.has-photo) {
+  position: relative; overflow: hidden; color: #fff;
+  background:
+    repeating-linear-gradient(135deg, rgba(255,255,255,.035) 0 2px, transparent 2px 16px),
+    linear-gradient(135deg, #24497f, #0c1f3f);
+}
+.ph:not(.has-photo)::before {
+  content: ""; position: absolute; width: 62%; aspect-ratio: 1; right: -12%; bottom: -22%;
+  background: url("../images/logo.png") center / contain no-repeat; opacity: .09; pointer-events: none;
+}
+.ph:not(.has-photo) > span {
+  position: relative; background: none; padding: 0 16px; border-radius: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  font-size: clamp(18px, 1.7vw, 28px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.3;
+}
+.ph:not(.has-photo) > span::before { content: ""; width: 34px; height: 3px; background: var(--gold); }
+.ph:not(.has-photo) > span::after {
+  content: "e-best English"; font-family: Montserrat, sans-serif; font-size: 11px; font-weight: 700;
+  letter-spacing: 3px; text-transform: uppercase; color: rgba(255,255,255,.55);
+}
+.ph:not(.has-photo) > span small { font-size: 13px; font-weight: 400; color: rgba(255,255,255,.7); }
+/* 구역별 그림 색 */
+.cards.elem .ph:not(.has-photo) { background: repeating-linear-gradient(135deg, rgba(255,255,255,.04) 0 2px, transparent 2px 16px), linear-gradient(135deg, #3b8ae6, #164f97); }
+.cards.care .ph:not(.has-photo) { background: repeating-linear-gradient(135deg, rgba(255,255,255,.06) 0 2px, transparent 2px 16px), linear-gradient(135deg, #f0c24b, #c4900f); color: var(--navy-deep); }
+.cards.care .ph:not(.has-photo) > span::before { background: var(--navy); }
+.cards.care .ph:not(.has-photo) > span::after { color: rgba(17,40,80,.6); }
+
+/* 메인 슬라이드 문구 */
+.hero-slider .hero-copy > span { align-items: flex-start; text-align: left; padding: 0 9%; width: 100%; gap: 18px; }
+.hero-slider .hero-copy > span::before, .hero-slider .hero-copy > span::after { display: none; }
+.hero-copy small { font-family: Montserrat, sans-serif; font-size: 16px !important; font-weight: 700 !important; letter-spacing: 4px; text-transform: uppercase; color: var(--gold) !important; }
+.hero-copy strong { font-size: clamp(34px, 3.6vw, 60px); font-weight: 900; line-height: 1.2; letter-spacing: -0.04em; }
+.hero-copy em { font-style: normal; font-size: clamp(16px, 1.3vw, 22px); font-weight: 500; opacity: .85; padding-top: 14px; border-top: 2px solid var(--gold); }
+.hero-slider .hero-copy.s2 { background: repeating-linear-gradient(135deg, rgba(255,255,255,.04) 0 2px, transparent 2px 16px), linear-gradient(135deg, #2f7fe0, #123f80); }
+.hero-slider .hero-copy.s3 { background: repeating-linear-gradient(135deg, rgba(255,255,255,.06) 0 2px, transparent 2px 16px), linear-gradient(135deg, #e9b93c, #b9850c); color: var(--navy-deep); }
+.hero-slider .hero-copy.s3 small { color: var(--navy) !important; }
+.hero-slider .hero-copy.s3 em { border-top-color: var(--navy); }
+.hero-slider .hero-copy::before { width: 48%; right: -6%; bottom: -14%; }
+@media (max-width: 768px) {
+  .hero-slider .hero-copy > span { padding: 0 24px; gap: 10px; }
+  .hero-copy small { font-size: 12px !important; }
+}
+/* 슬라이드는 칸 전체를 덮도록 (위 사진칸 규칙보다 우선) */
+.hero-slider .slide.ph, .sub-slider .slide.ph { position: absolute; inset: 0; }
