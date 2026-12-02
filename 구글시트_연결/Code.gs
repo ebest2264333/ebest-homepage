@@ -85,6 +85,8 @@ function doPost(e) {
     const me = session_(d.token);
     if (!me) return json_({ ok: false, error: '로그인이 필요합니다.', relogin: true });
 
+    // 읽기만 하는 요청은 기다리지 않고 바로 처리 (저장 요청만 차례대로)
+    if (d.action === 'adminData') return json_(adminAction_(d, me));
     const lock = LockService.getScriptLock();
     lock.waitLock(20000);
     try {
@@ -103,7 +105,8 @@ function adminAction_(d, me) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   switch (d.action) {
     case 'adminData': {
-      const out = publicData_();
+      const hit = CacheService.getScriptCache().get('public'); // 홈페이지용으로 이미 만들어 둔 내용이 있으면 다시 읽지 않음
+      const out = hit ? JSON.parse(hit) : publicData_();
       out.info = readInfo_(ss);
       out.posts = readPosts_(ss);
       out.cards = readCards_(ss);

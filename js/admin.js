@@ -150,10 +150,21 @@
   });
 
   async function boot() {
-    $("#loginMsg").textContent = "불러오는 중...";
-    D = await api("adminData");
+    // 화면부터 먼저 띄우고, 관리자 자료와 홈페이지 수정 화면을 동시에 불러온다 (차례로 받으면 몇 초씩 더 걸림)
     $("#loginView").hidden = true;
     $("#appView").hidden = false;
+    $("#meLabel").textContent = "불러오는 중...";
+    const first = location.hash.slice(1) || "edit";
+    if (first === "edit" && !frame.src) loadPage(PAGES[0][0]);
+    busy(first !== "edit", "불러오는 중...");
+    try {
+      D = await api("adminData");
+    } catch (err) {
+      busy(false);
+      if (token) showLogin(err.message);
+      return;
+    }
+    busy(false);
     $("#meLabel").textContent = `${D.me.name} (${D.me.role})`;
     $("#adminsTab").hidden = D.me.role !== "원장";
     initCards(); renderPosts(); initCats(); initSchedule(); renderInfo(); renderApply();
