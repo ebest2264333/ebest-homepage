@@ -5,7 +5,7 @@
 /* ★ 구글 시트 연결 주소 ★
    '구글시트_연결/설정방법.md' 5단계에서 받은 웹 앱 주소를 따옴표 안에 붙여 넣으세요.
    비워 두면 아래 기본 내용으로 보이고, 레벨테스트 신청은 저장되지 않습니다. */
-const SHEET_API_URL = "";
+const SHEET_API_URL = "https://script.google.com/macros/s/AKfycbySx-luBAewFOiKhRtL7E9JitlY9lQnkFLBrSiXsqeWUn6yR8TzUpIMc0_4RXDUwuvyuQ/exec";
 
 /* ---------- 시트 연결 전(또는 연결 실패 시) 보여줄 기본 일정 ---------- */
 const DEFAULT_SCHEDULE = [
