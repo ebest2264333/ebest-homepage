@@ -252,3 +252,111 @@ img { max-width: 100%; display: block; }
 .ph.has-photo span { display: none; }
 .card .ph.has-photo, .hero-slider .slide.has-photo { background-size: cover; background-position: center; }
 .card a.ph { cursor: zoom-in; }
+
+/* =========================================================
+   레이아웃 맞춤 — 참고 사이트와 같은 비율
+   (내용 폭 1280px, 헤더 80px, 첫 화면 오른쪽 정렬 큰 글씨)
+   ========================================================= */
+:root { --header-h: 80px; --maxw: 1280px; }
+.gnb a, .hero-left, .quick, .tagline, .sec-title, .card-text { font-family: "Noto Sans KR", "Malgun Gothic", sans-serif; }
+
+/* 헤더 */
+.header .inner { max-width: var(--maxw); }
+.logo-img { width: 62px; height: 62px; }
+.logo-text strong { font-size: 26px; }
+.logo-text small { font-size: 9.5px; letter-spacing: 1.5px; }
+.gnb { gap: clamp(22px, 3vw, 56px); }
+.gnb a { font-size: 18px; font-weight: 700; color: #000; }
+
+/* 첫 화면: 왼쪽 글자 칸(오른쪽 정렬) + 오른쪽 끝까지 꽉 차는 슬라이드 */
+.hero { grid-template-columns: minmax(440px, calc(50% - 190px)) 1fr; height: calc(var(--header-h) + 769px); }
+.hero-left {
+  align-items: flex-end; text-align: right; justify-content: space-between;
+  padding: 100px 50px 70px 20px;
+}
+.hero-left .slogan, .hero-left .sub { font-size: 34px; font-weight: 700; color: #000; line-height: 1.45; margin: 0; }
+.hero-left h1 { font-size: 70px; font-weight: 700; line-height: 1.15; margin: 22px 0 18px; }
+.hero-left .more { align-self: flex-end; font-size: 15px; margin-bottom: 0; border-bottom: 0; color: #203745; }
+.hero-call .label { font-size: 24px; font-weight: 900; margin-bottom: 4px; }
+.hero-call p { font-size: 28px; font-weight: 400; line-height: 1.6; color: #000; }
+.hero-call p b { font-size: 30px; font-weight: 700; }
+
+/* 바로가기 바: 배경은 꽉 차게, 내용은 1280px 안에 */
+.quick ul { max-width: var(--maxw); margin: 0 auto; padding: 0 20px; }
+.quick a { font-size: 26px; font-weight: 700; gap: 18px; }
+.quick .bar { font-weight: 100; opacity: 1; margin: 0 10px; }
+.quick .ico { width: 50px; height: 50px; font-size: 24px; }
+
+/* 소개 문구 + 배너 */
+.tagline { font-size: 42px; padding: 70px 20px; }
+.banner { max-width: calc(var(--maxw) - 40px); }
+
+/* 섹션 제목 + 카드 */
+.sec-title { font-size: 60px; font-weight: 900; padding: 110px 20px 80px; }
+.sec-title .name { color: var(--navy); }
+.sec-title .bar { font-weight: 200; margin: 0 18px; }
+.card { min-height: 270px; }
+.card .ph { min-height: 270px; }
+.card-text { padding: 50px 50px; }
+.card-text h3 { font-size: 32px; font-weight: 600; color: #222; margin-bottom: 18px; }
+.card-text li { font-size: 22px; font-weight: 500; color: #7e7e7e; padding-left: 16px; }
+.card-text .note { font-size: 17px; margin-top: 18px; color: #7e7e7e; }
+
+@media (max-width: 1200px) {
+  .gnb a { font-size: 16px; }
+  .logo-text small { display: none; }
+  .hero { grid-template-columns: 400px 1fr; }
+  .hero-left .slogan, .hero-left .sub { font-size: 28px; }
+  .hero-left h1 { font-size: 56px; }
+  .hero-call p { font-size: 22px; } .hero-call p b { font-size: 24px; }
+}
+@media (max-width: 1024px) {
+  .gnb { gap: 18px; } .gnb a { font-size: 15px; }
+  .hero { grid-template-columns: 1fr; height: auto; }
+  .hero-left { align-items: flex-start; text-align: left; padding: 50px 24px; gap: 20px; }
+  .hero-left .more { align-self: flex-start; }
+  .hero-call { text-align: left; }
+  .quick a { font-size: 20px; }
+  .tagline { font-size: 30px; }
+  .sec-title { font-size: 44px; }
+  .card-text h3 { font-size: 26px; } .card-text li { font-size: 18px; }
+}
+@media (max-width: 768px) {
+  :root { --header-h: 64px; }
+  .logo-img { width: 46px; height: 46px; }
+  .logo-text strong { font-size: 20px; }
+  .gnb a { font-size: 16px; }
+  .hero-left .slogan, .hero-left .sub { font-size: 22px; }
+  .hero-left h1 { font-size: 44px; }
+  .hero-call .label { font-size: 18px; }
+  .hero-call p { font-size: 18px; } .hero-call p b { font-size: 20px; }
+  .quick a { font-size: 15px; } .quick .ico { width: 40px; height: 40px; font-size: 20px; }
+  .tagline { font-size: 22px; padding: 50px 20px; }
+  .sec-title { font-size: 30px; padding: 70px 20px 40px; }
+  .card-text { padding: 28px 24px; }
+  .card-text h3 { font-size: 21px; } .card-text li { font-size: 15px; } .card-text .note { font-size: 14px; }
+}
+
+/* 첫 화면 글자 묶음: 위쪽에 모으고 상담 전화만 아래로 */
+.hero-left { justify-content: flex-start; padding-top: 100px; }
+.hero-left h1 { margin: 26px 0 26px; }
+.hero-left .more { border-bottom: 1px solid #203745; padding-bottom: 1px; }
+.hero-call { margin-top: auto; }
+
+/* 바로가기: 글자 오른쪽에 아이콘, 칸 사이 구분선 */
+.quick li + li a { border-left: 1px solid rgba(255,255,255,.18); }
+.quick a { gap: 70px; }
+.quick .ico { order: 2; border: 0; font-size: 34px; width: auto; height: auto; }
+
+@media (max-width: 1024px) {
+  .hero-left { padding-top: 50px; }
+  .hero-call { margin-top: 10px; }
+  .quick a { gap: 24px; }
+}
+@media (max-width: 768px) {
+  .quick a { gap: 6px; }
+  .quick .ico { order: 0; font-size: 26px; }
+}
+@media (max-width: 768px) {
+  .quick .bar { display: inline-block; width: 4px; font-size: 0; margin: 0; }
+}
