@@ -636,3 +636,9 @@ h1, h2, h3, .sec-title, .tagline, .sub-title, .page-head h1, .quick a, .hero-lef
 .board-cat + .board-title { margin-top: 4px; }
 @media (max-width: 640px) { .board-tabs button { font-size: 14px; padding: 8px 16px; } }
 .post-body .ql-indent-1 { padding-left: 2em; } .post-body .ql-indent-2 { padding-left: 4em; } .post-body .ql-indent-3 { padding-left: 6em; }
+
+/* ---------- 신청 전용 페이지 (apply.html) ---------- */
+.subpage.apply-only { padding-top: 0; }
+.apply-top { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 18px 20px; border-bottom: 1px solid #e5e8ee; color: var(--navy); font-size: 20px; }
+.apply-top img { width: 44px; height: 44px; object-fit: contain; }
+.apply-only .leveltest { padding-top: 40px; }
