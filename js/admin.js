@@ -169,6 +169,7 @@
     $("#adminsTab").hidden = D.me.role !== "원장";
     initCards(); initTeachers(); renderPosts(); initCats(); initSchedule(); renderInfo(); renderApply();
     if (D.me.role === "원장") initAdmins();
+    startWatch();
     showView(location.hash.slice(1) || "edit");
   }
 
@@ -901,11 +902,90 @@
   $("#applyTable").addEventListener("change", async (e) => {
     const sel = e.target.closest("select[data-row]");
     if (!sel) return;
-    const a = D.applications.find((x) => String(x.row) === sel.dataset.row);
-    const ok = await run("저장하는 중...", () => api("updateApplication", { row: +sel.dataset.row, status: sel.value }), `${a.name} 학생: ${sel.value}`);
-    if (ok) a.status = sel.value;
+    const a = D.applications.find((x) => String(x.row) === sel.dataset.row), status = sel.value;
+    applySaving++; applySeq++;
+    const ok = await run("저장하는 중...", () => api("updateApplication", { row: a.row, status }), `${a.name} 학생: ${status}`);
+    applySaving--;
+    const now = D.applications.find((x) => x.row === a.row) || a;
+    if (ok) now.status = status;
     renderApply();
   });
+
+  /* ---------- 새 신청 자동 확인: 이 화면을 켜 두면 1분마다 확인해서 알려 줌 ---------- */
+  const WATCH_MS = 60000, TITLE = document.title;
+  let applySaving = 0, applySeq = 0, watchTimer = null, unseen = 0, audio = null;
+  const applyKey = (a) => `${a.row}|${a.at}|${a.name}`;
+  // 소리는 화면을 한 번이라도 눌러야 낼 수 있어서(브라우저 규칙) 첫 클릭 때 준비해 둔다
+  document.addEventListener("click", () => { try { audio = audio || new AudioContext(); audio.resume(); } catch (e) { /* 소리 없이 진행 */ } });
+  function beep() {
+    if (!audio || audio.state !== "running") return;
+    [0, 0.22].forEach((t, i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), at = audio.currentTime + t;
+      o.frequency.value = i ? 1175 : 880;
+      g.gain.setValueAtTime(0.2, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.35);
+      o.connect(g).connect(audio.destination); o.start(at); o.stop(at + 0.36);
+    });
+  }
+  function setUnseen(n) { unseen = n; document.title = n ? `(${n}) 새 신청 · ${TITLE}` : TITLE; }
+  const seeNow = () => { if (unseen && !document.hidden && !$('.adm-view[data-view="apply"]').hidden) setUnseen(0); };
+  document.addEventListener("visibilitychange", seeNow);
+  document.addEventListener("click", () => setTimeout(seeNow));
+  function announce(list) {
+    const msg = list.length === 1 ? `새 레벨테스트 신청: ${list[0].name} (${list[0].dept})` : `새 레벨테스트 신청 ${list.length}건`;
+    toast("🔔 " + msg);
+    beep();
+    setUnseen(unseen + list.length);
+    seeNow();
+    if (window.Notification?.permission === "granted") {
+      try {
+        const n = new Notification("이베스트 레벨테스트 신청", { body: msg, icon: "images/favicon-admin-192.png", tag: applyKey(list[0]), requireInteraction: true });
+        n.onclick = () => { window.focus(); showView("apply"); seeNow(); n.close(); };
+      } catch (e) { /* 휴대폰 브라우저 등 지원하지 않는 곳 */ }
+    }
+  }
+  function watchState(text, bad) { const el = $("#watchState"); el.textContent = text; el.classList.toggle("bad", !!bad); }
+  function renderNotifyBtn() { $("#notifyBtn").hidden = !window.Notification || Notification.permission === "granted"; }
+  $("#notifyBtn").addEventListener("click", async () => {
+    const p = await Notification.requestPermission();
+    renderNotifyBtn();
+    toast(p === "granted" ? "PC 알림을 켰습니다." : "알림이 막혀 있습니다. 주소창 왼쪽 아이콘에서 알림을 허용해 주세요.", p !== "granted");
+  });
+  function startWatch() {
+    clearTimeout(watchTimer);
+    renderNotifyBtn();
+    watchState("새 신청을 1분마다 자동으로 확인합니다");
+    watchTimer = setTimeout(checkApply, WATCH_MS);
+  }
+  async function checkApply() {
+    const mine = token, seq = applySeq;
+    if (!mine) return;
+    try {
+      const res = await fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "adminData", token: mine }) });
+      const j = await res.json();
+      if (mine !== token) return;
+      // 로그인이 끝나도 바로 내보내지 않음 (고치던 내용이 사라지지 않게)
+      if (j.relogin) {
+        watchState("로그인 시간이 끝나 자동 확인이 멈췄습니다. 새로고침해서 다시 로그인해 주세요", true);
+        toast("로그인 시간이 끝나 새 신청 알림이 멈췄습니다.", true);
+        document.title = `⚠ 알림 멈춤 · ${TITLE}`;
+        return;
+      }
+      if (!j.ok || !Array.isArray(j.applications)) throw new Error(j.error || "확인 실패");
+      // 상태를 바꾸는 중이었으면 이번 결과는 버리고 다음에 다시 확인
+      if (!applySaving && seq === applySeq) {
+        const old = new Set((D.applications || []).map(applyKey));
+        const fresh = j.applications.filter((a) => !old.has(applyKey(a)));
+        D.applications = j.applications;
+        if (!document.activeElement?.matches("#applyTable select")) renderApply();
+        if (fresh.length) announce(fresh);
+      }
+      watchState(`새 신청 자동 확인 중 · 마지막 확인 ${new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })}`);
+    } catch (err) {
+      console.error(err);
+      watchState("인터넷 연결을 확인해 주세요. 잠시 후 다시 확인합니다", true);
+    }
+    if (mine === token) { clearTimeout(watchTimer); watchTimer = setTimeout(checkApply, WATCH_MS); }
+  }
 
   /* =========================================================
      8. 관리자 계정 (원장만)

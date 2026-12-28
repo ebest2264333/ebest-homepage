@@ -239,3 +239,6 @@ body.admin [hidden] { display: none !important; }
 .adm-sub { font-size: 17px; font-weight: 800; color: #17335f; margin: 0 0 10px; }
 .adm-sub small { font-size: 13px; font-weight: 500; color: #7a8496; margin-left: 6px; }
 .adm-table tr.dash td { background: #f7faff; }
+
+.adm-watch { margin: 0 0 12px; font-size: 14px; color: #555; }
+.adm-watch.bad { color: #b3261e; font-weight: 700; }
