@@ -24,9 +24,9 @@ NAVY, GRAY = "#17335f", "#6a6f77"
 CARDS = [
     (1, "학사일정", "#3b8cec", "#ffffff", 0),
     (2, "학원소식", "#d9e6f7", NAVY, 0),
-    (3, "내신분석", "#f0c24b", NAVY, 0),
+    (3, "입시뉴스", "#f3e7d3", NAVY, 0),
     (4, "학원소식", "#d9e6f7", NAVY, 1),
-    (5, "내신분석", "#f0c24b", NAVY, 1),
+    (5, "내신분석", "#f0c24b", NAVY, 0),
 ]
 PARTS = [("elem", "초등부"), ("mid", "중등부"), ("high", "고등부")]
 
@@ -147,6 +147,7 @@ def main():
     for no, menu, bar, fg, nth in CARDS:
         key, png = f"card{no}", OUT / f"card{no}.png"
         post = next(iter([p for p in posts if p["category"] == menu][nth:]), None)
+        renamed = state.get(key, {}).get("menu") != menu  # 카드의 카테고리를 바꿨으면 새로 그린다
         if no == 1 and post:
             # 학사일정은 부별 글이 따로 있어서 한 장에 세 줄로 묶고, 줄마다 그 부의 최신 글로 보낸다
             links = {}
@@ -156,19 +157,19 @@ def main():
             state.update(links)
             m = re.search(r"(\d{1,2})월", post["title"])
             month = f"{m[1] if m else post['date'].astimezone(KST).month}월"
-            new = {"link": post["link"], "title": f"{month} 학사일정"}
-            if png.exists() and state.get(key) == new:
+            new = {"link": post["link"], "title": f"{month} 학사일정", "menu": menu}
+            if png.exists() and not renamed and state.get(key) == new:
                 continue
             im = schedule_card(menu, bar, fg, month)
             state[key] = new
         elif post is None:
-            if png.exists():
+            if png.exists() and not renamed:
                 continue  # 새 글이 없으면 지금 보이는 카드를 그대로 둔다
             im = card(menu, bar, fg, "곧 새 글이 올라옵니다", [], panel(menu))
-            state[key] = {"link": BLOG, "title": ""}
+            state[key] = {"link": BLOG, "title": "", "menu": menu}
         else:
-            new = {"link": post["link"], "title": post["title"], "thumb": post["thumb"]}
-            if png.exists() and state.get(key) == new:
+            new = {"link": post["link"], "title": post["title"], "thumb": post["thumb"], "menu": menu}
+            if png.exists() and not renamed and state.get(key) == new:
                 continue
             day = post["date"].astimezone(KST)
             try:
