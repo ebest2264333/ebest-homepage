@@ -1,0 +1,166 @@
+"""네이버 블로그 새 글을 읽어 위젯에 보일 카드 그림을 만든다.
+
+- 각 카드는 정해진 카테고리에 새 글이 있을 때만 바뀐다(state.json과 비교).
+- 결과: blog/card1~5.png(위젯이 보여 주는 그림), blog/links.json(누르면 갈 주소)
+"""
+import html, io, json, re, sys, urllib.request
+import xml.etree.ElementTree as ET
+from datetime import timezone, timedelta
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+
+SRC = Path(__file__).parent
+OUT = SRC.parent
+RSS = "https://rss.blog.naver.com/ebest_main.xml"
+BLOG = "https://blog.naver.com/ebest_main"
+UA = {"User-Agent": "Mozilla/5.0"}
+S = 2  # 선명하게 보이도록 두 배로 그린다
+W, H = 170, 316
+NAVY, GOLD, GRAY = "#17335f", "#b07d0e", "#6a6f77"
+
+# 카드 번호, 메뉴 이름, 띠 색, 글자색, 작은 이름표, 이 카드에 나올 블로그 카테고리
+CARDS = [
+    (1, "학원소개", "#3b8cec", "#ffffff", "", []),
+    (2, "학원소식", "#d9e6f7", NAVY, "", ["학원소식"]),
+    (3, "내신분석", "#f0c24b", NAVY, "", ["내신분석"]),
+    (4, "수업내용", "#f3e7d3", NAVY, "초등부", ["초등부"]),
+    (5, "수업내용", "#f3e7d3", NAVY, "중고등부", ["중고등부", "중등부", "고등부"]),
+]
+
+
+def font(size, weight):
+    f = ImageFont.truetype(str(SRC / "NotoSansKR.ttf"), round(size * S))
+    f.set_variation_by_axes([weight])
+    return f
+
+
+def get(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
+        return r.read()
+
+
+def read_posts():
+    posts = []
+    for it in ET.fromstring(get(RSS)).iter("item"):
+        text = lambda k: (it.findtext(k) or "").strip()
+        img = re.search(r'<img[^>]+src=["\']([^"\']+)', text("description"))
+        posts.append({
+            "title": html.unescape(text("title")),
+            "link": re.sub(r"\?.*$", "", text("link")),
+            "category": text("category"),
+            "date": parsedate_to_datetime(text("pubDate")),
+            "thumb": html.unescape(img[1]) if img else "",
+        })
+    if not posts:
+        raise SystemExit("블로그 글 목록이 비어 있습니다")
+    return sorted(posts, key=lambda p: p["date"], reverse=True)
+
+
+def wrap(title, f, width, lines=2):
+    """단어 단위로 줄을 나누고, 넘치면 ...으로 줄인다."""
+    title = re.sub(r"\s+", " ", title).strip()
+    out, cur = [], ""
+    for word in title.split(" "):
+        while word:
+            trial = f"{cur} {word}".strip()
+            if f.getlength(trial) <= width:
+                cur, word = trial, ""
+            elif cur:
+                out.append(cur)
+                cur = ""
+            else:  # 한 단어가 한 줄보다 길 때
+                n = max(1, next(k for k in range(len(word), 0, -1) if k == 1 or f.getlength(word[:k]) <= width))
+                out.append(word[:n])
+                word = word[n:]
+    if cur:
+        out.append(cur)
+    if len(out) > lines:
+        last = out[lines - 1]
+        while last and f.getlength(last + "...") > width:
+            last = last[:-1]
+        out = out[:lines - 1] + [last.rstrip() + "..."]
+    return out
+
+
+def panel(name):
+    """썸네일이 없을 때 쓰는 로고 그림"""
+    n = W * S
+    g = Image.linear_gradient("L").resize((n, n))
+    im = Image.blend(g, g.rotate(90), 0.5)  # 왼쪽 위에서 오른쪽 아래로 어두워지는 그라데이션
+    im = Image.composite(Image.new("RGB", (n, n), "#17509c"), Image.new("RGB", (n, n), "#3b8cec"), im)
+    crest = Image.open(SRC / "crest.png").convert("RGBA").resize((n, n))
+    crest.putalpha(crest.getchannel("A").point(lambda a: a * 14 // 100))
+    im.paste(crest, (n // 5, n // 20), crest)
+    d = ImageDraw.Draw(im)
+    d.rectangle((n // 2 - 13 * S, 61 * S, n // 2 + 13 * S, 64 * S - 1), fill="#d9a520")
+    d.text((n // 2, 92 * S), name, font=font(24, 800), fill="#ffffff", anchor="mm")
+    return im
+
+
+def square(url):
+    # 네이버 썸네일은 주소 끝의 type 값으로 크기가 정해진다
+    im = Image.open(io.BytesIO(get(url))).convert("RGB")
+    k = min(im.size)
+    x, y = (im.width - k) // 2, (im.height - k) // 2
+    return im.crop((x, y, x + k, y + k)).resize((W * S, W * S), Image.LANCZOS)
+
+
+def card(menu, bar, fg, label, title, sub, pic):
+    im = Image.new("RGB", (W * S, H * S), "#ffffff")
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 0, W * S, 40 * S - 1), fill=bar)
+    d.text((W * S // 2, 20 * S), menu, font=font(17, 800), fill=fg, anchor="mm")
+    im.paste(pic, (0, 40 * S))
+    y = 221
+    if label:
+        d.text((13 * S, (y + 8) * S), label, font=font(13, 800), fill=GOLD, anchor="lm")
+        y += 17
+    f = font(16, 800)
+    for line in wrap(title, f, (W - 24) * S, 2):
+        d.text((13 * S, (y + 12) * S), line, font=f, fill=NAVY, anchor="lm")
+        y += 23
+    y += 4
+    for line in sub:
+        d.text((13 * S, (y + 10) * S), line, font=font(14, 500), fill=GRAY, anchor="lm")
+        y += 20
+    return im
+
+
+def main():
+    posts = read_posts()
+    state_file = OUT / "links.json"
+    state = json.loads(state_file.read_text("utf-8")) if state_file.exists() else {}
+    before = json.dumps(state, sort_keys=True)
+    for no, menu, bar, fg, label, cats in CARDS:
+        key, png = f"card{no}", OUT / f"card{no}.png"
+        post = next((p for p in posts if p["category"] in cats), None)
+        if post is None:
+            if png.exists():
+                continue  # 새 글이 없으면 지금 보이는 카드를 그대로 둔다
+            if no == 1:
+                im = card(menu, bar, fg, label, "커리큘럼", ["초·중·고 단계별", "수업 과정 안내"], panel("커리큘럼"))
+            else:
+                im = card(menu, bar, fg, label, "곧 새 글이 올라옵니다", [], panel(label or menu))
+            state[key] = {"link": BLOG, "title": ""}
+        else:
+            new = {"link": post["link"], "title": post["title"], "thumb": post["thumb"]}
+            if png.exists() and state.get(key) == new:
+                continue
+            day = post["date"].astimezone(timezone(timedelta(hours=9)))
+            try:
+                pic = square(post["thumb"]) if post["thumb"] else panel(label or menu)
+            except Exception as e:  # 썸네일만 못 받으면 로고 그림으로
+                print("썸네일 실패:", e)
+                pic = panel(label or menu)
+            im = card(menu, bar, fg, label, post["title"], [f"{day.year}. {day.month}. {day.day}."], pic)
+            state[key] = new
+        im.save(png, optimize=True)
+        print("바뀜:", key, state[key]["title"])
+    if json.dumps(state, sort_keys=True) != before:
+        state_file.write_text(json.dumps(state, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    print("카테고리:", sorted({p["category"] for p in posts}), "글", len(posts), "개")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
