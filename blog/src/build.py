@@ -15,6 +15,7 @@ OUT = SRC.parent
 RSS = "https://rss.blog.naver.com/ebest_main.xml"
 BLOG = "https://blog.naver.com/ebest_main"
 UA = {"User-Agent": "Mozilla/5.0"}
+KST = timezone(timedelta(hours=9))
 S = 2  # 선명하게 보이도록 두 배로 그린다
 W, H = 170, 316
 NAVY, GRAY = "#17335f", "#6a6f77"
@@ -94,7 +95,7 @@ def panel(name):
     im.paste(crest, (n // 5, n // 20), crest)
     d = ImageDraw.Draw(im)
     d.rectangle((n // 2 - 13 * S, 61 * S, n // 2 + 13 * S, 64 * S - 1), fill="#d9a520")
-    d.text((n // 2, 92 * S), name, font=font(24, 800), fill="#ffffff", anchor="mm")
+    d.text((n // 2, 92 * S), name, font=font(24 if len(name) > 3 else 38, 800), fill="#ffffff", anchor="mm")
     return im
 
 
@@ -132,7 +133,17 @@ def main():
     for no, menu, bar, fg, nth in CARDS:
         key, png = f"card{no}", OUT / f"card{no}.png"
         post = next(iter([p for p in posts if p["category"] == menu][nth:]), None)
-        if post is None:
+        if no == 1 and post:
+            # 학사일정은 부별 글이 따로 있어서 "O월 학사일정" 한 장으로 묶고, 목록 주소(menu.json)로 보낸다
+            m = re.search(r"(\d{1,2})월", post["title"])
+            month = f"{m[1] if m else post['date'].astimezone(KST).month}월"
+            url = json.loads((OUT / "menu.json").read_text("utf-8")).get("schedule") or post["link"]
+            new = {"link": url, "title": f"{month} 학사일정"}
+            if png.exists() and state.get(key) == new:
+                continue
+            im = card(menu, bar, fg, new["title"], ["초등·중등·고등부", "일정 안내"], panel(month))
+            state[key] = new
+        elif post is None:
             if png.exists():
                 continue  # 새 글이 없으면 지금 보이는 카드를 그대로 둔다
             im = card(menu, bar, fg, "곧 새 글이 올라옵니다", [], panel(menu))
@@ -141,7 +152,7 @@ def main():
             new = {"link": post["link"], "title": post["title"], "thumb": post["thumb"]}
             if png.exists() and state.get(key) == new:
                 continue
-            day = post["date"].astimezone(timezone(timedelta(hours=9)))
+            day = post["date"].astimezone(KST)
             try:
                 pic = square(post["thumb"]) if post["thumb"] else panel(menu)
             except Exception as e:  # 썸네일만 못 받으면 로고 그림으로
