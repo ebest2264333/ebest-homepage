@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  pages: write
 
 concurrency: blog-cards
 
@@ -32,3 +33,7 @@ jobs:
           git commit -m "블로그 카드 자동 갱신"
           git pull --rebase
           git push
+          # 자동 커밋은 홈페이지를 다시 공개하지 않으므로 직접 요청한다
+          if [ "$GITHUB_REF_NAME" = main ]; then gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
