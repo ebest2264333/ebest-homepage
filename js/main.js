@@ -33,7 +33,6 @@ const BOARD_PAGE = { 커리큘럼: "curriculum.html" };
 /* ---------- 레벨테스트 희망 시간 목록 ---------- */
 const TEST_TIMES = [
   "평일 14시", "평일 15시", "평일 16시", "평일 17시", "평일 18시", "평일 19시", "평일 20시",
-  "토요일 10시", "토요일 11시", "토요일 12시", "토요일 13시",
 ];
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -188,6 +187,7 @@ $("#levelForm")?.addEventListener("submit", async (e) => {
 
   const show = (text, ok) => { msg.style.color = ok ? "" : "#d22"; msg.textContent = text; };
   if (missing.length) return show(`다음 항목을 확인해 주세요: ${missing.join(", ")}`);
+  if ([0, 6].includes(new Date(`${data.date}T00:00`).getDay())) return show("레벨테스트는 평일에만 진행합니다. 평일 날짜를 선택해 주세요.");
   if (!SHEET_API_URL) return show("아직 신청 접수가 연결되지 않았습니다. 전화로 문의해 주세요.");
 
   const label = btn.innerHTML;
