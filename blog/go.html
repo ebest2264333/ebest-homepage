@@ -5,25 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>이베스트 어학원</title>
-</head>
-<body>
-<p><a id="link" href="https://blog.naver.com/ebest_main">이베스트 블로그로 이동합니다</a></p>
 <script>
 /* 네이버 위젯의 주소는 그대로 두고, 여기서 갈 곳만 바꾼다.
    go.html?to=card1~5, elem, mid, high → links.json(자동 갱신), 그 밖의 메뉴 → menu.json(직접 수정) */
-(async () => {
-  const HOME = "https://blog.naver.com/ebest_main";
-  const to = new URLSearchParams(location.search).get("to") || "";
+const HOME = "https://blog.naver.com/ebest_main";
+const to = new URLSearchParams(location.search).get("to") || "";
+if (to === "apply") {
+  location.replace("../apply.html"); // 상담예약은 목록을 읽지 않고 바로 보낸다
+} else (async () => {
   let url = HOME;
   try {
-    const card = /^(card[1-5]|elem|mid|high)$/.test(to);
-    const data = await (await fetch(card ? "links.json" : "menu.json", { cache: "no-cache" })).json();
-    const v = card ? data[to]?.link : data[to];
+    const auto = /^(card[1-5]|elem|mid|high)$/.test(to);
+    const data = await (await fetch(auto ? "links.json" : "menu.json", { cache: "no-cache" })).json();
+    const v = auto ? data[to]?.link : data[to];
     if (/^https:\/\/(blog\.naver\.com|ebest2264333\.github\.io)\//.test(v || "")) url = v;
   } catch (e) { console.error(e); }
-  document.getElementById("link").href = url;
   location.replace(url);
 })();
+</script>
+</head>
+<body>
+<!-- 바로 넘어가므로 평소에는 빈 화면이고, 4초 넘게 안 넘어갈 때만 안내가 보인다 -->
+<p id="slow" hidden style="margin:80px 20px;text-align:center;font-size:17px">페이지가 열리지 않으면 <a id="link">여기를 눌러 주세요</a></p>
+<script>
+document.getElementById("link").href = to === "apply" ? "../apply.html" : HOME;
+setTimeout(() => { document.getElementById("slow").hidden = false; }, 4000);
 </script>
 </body>
 </html>
