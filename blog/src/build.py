@@ -28,6 +28,7 @@ CARDS = [
     (4, "학원소식", "#d9e6f7", NAVY, 1),
     (5, "내신분석", "#f0c24b", NAVY, 1),
 ]
+PARTS = [("elem", "초등부"), ("mid", "중등부"), ("high", "고등부")]
 
 
 def font(size, weight):
@@ -125,6 +126,19 @@ def card(menu, bar, fg, title, sub, pic):
     return im
 
 
+def schedule_card(menu, bar, fg, month):
+    im = card(menu, bar, fg, "", [], panel(month).crop((0, 22 * S, W * S, 142 * S)))
+    d = ImageDraw.Draw(im)
+    d.rectangle((0, 160 * S, W * S, H * S), fill="#ffffff")
+    for i, (_, part) in enumerate(PARTS):
+        y = (160 + 52 * i) * S
+        if i:
+            d.rectangle((13 * S, y, (W - 13) * S, y + S - 1), fill="#dfe3e8")
+        d.text((13 * S, y + 26 * S), f"{part} 일정", font=font(16, 800), fill=NAVY, anchor="lm")
+        d.text(((W - 13) * S, y + 26 * S), "보기", font=font(14, 500), fill=GRAY, anchor="rm")
+    return im
+
+
 def main():
     posts = read_posts()
     state_file = OUT / "links.json"
@@ -134,14 +148,18 @@ def main():
         key, png = f"card{no}", OUT / f"card{no}.png"
         post = next(iter([p for p in posts if p["category"] == menu][nth:]), None)
         if no == 1 and post:
-            # 학사일정은 부별 글이 따로 있어서 "O월 학사일정" 한 장으로 묶고, 목록 주소(menu.json)로 보낸다
+            # 학사일정은 부별 글이 따로 있어서 한 장에 세 줄로 묶고, 줄마다 그 부의 최신 글로 보낸다
+            links = {}
+            for k, part in PARTS:
+                p = next((p for p in posts if p["category"] == menu and part[:2] in p["title"]), post)
+                links[k] = {"link": p["link"], "title": p["title"]}
+            state.update(links)
             m = re.search(r"(\d{1,2})월", post["title"])
             month = f"{m[1] if m else post['date'].astimezone(KST).month}월"
-            url = json.loads((OUT / "menu.json").read_text("utf-8")).get("schedule") or post["link"]
-            new = {"link": url, "title": f"{month} 학사일정"}
+            new = {"link": post["link"], "title": f"{month} 학사일정"}
             if png.exists() and state.get(key) == new:
                 continue
-            im = card(menu, bar, fg, new["title"], ["초등·중등·고등부", "일정 안내"], panel(month))
+            im = schedule_card(menu, bar, fg, month)
             state[key] = new
         elif post is None:
             if png.exists():
