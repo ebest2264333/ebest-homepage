@@ -28,9 +28,6 @@ CARDS = [
     (5, "고등부", "#f3e7d3", NAVY, "", ["고등부"]),
 ]
 
-# 그림은 그대로 두고 주소만 최신 글로 바꾸는 곳
-LINKS = {"schedule": "학사일정"}
-
 
 def font(size, weight):
     f = ImageFont.truetype(str(SRC / "NotoSansKR.ttf"), round(size * S))
@@ -157,10 +154,6 @@ def main():
             state[key] = new
         im.save(png, optimize=True)
         print("바뀜:", key, state[key]["title"])
-    for key, cat in LINKS.items():
-        post = next((p for p in posts if p["category"] == cat), None)
-        if post:
-            state[key] = {"link": post["link"], "title": post["title"]}
     if json.dumps(state, sort_keys=True) != before:
         state_file.write_text(json.dumps(state, ensure_ascii=False, indent=1) + "\n", "utf-8")
     print("카테고리:", sorted({p["category"] for p in posts}), "글", len(posts), "개")
