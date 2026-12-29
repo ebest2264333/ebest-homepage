@@ -17,15 +17,15 @@ BLOG = "https://blog.naver.com/ebest_main"
 UA = {"User-Agent": "Mozilla/5.0"}
 S = 2  # 선명하게 보이도록 두 배로 그린다
 W, H = 170, 316
-NAVY, GOLD, GRAY = "#17335f", "#b07d0e", "#6a6f77"
+NAVY, GRAY = "#17335f", "#6a6f77"
 
-# 카드 번호, 메뉴 이름, 띠 색, 글자색, 작은 이름표, 이 카드에 나올 블로그 카테고리
+# 카드 번호, 메뉴 이름(블로그 카테고리 이름과 같다), 띠 색, 글자색, 몇 번째 최신 글인지
 CARDS = [
-    (1, "학원소식", "#d9e6f7", NAVY, "", ["학원소식"]),
-    (2, "내신분석", "#f0c24b", NAVY, "", ["내신분석"]),
-    (3, "초등부", "#f3e7d3", NAVY, "", ["초등부"]),
-    (4, "중등부", "#f3e7d3", NAVY, "", ["중등부"]),
-    (5, "고등부", "#f3e7d3", NAVY, "", ["고등부"]),
+    (1, "학사일정", "#3b8cec", "#ffffff", 0),
+    (2, "학원소식", "#d9e6f7", NAVY, 0),
+    (3, "내신분석", "#f0c24b", NAVY, 0),
+    (4, "학원소식", "#d9e6f7", NAVY, 1),
+    (5, "내신분석", "#f0c24b", NAVY, 1),
 ]
 
 
@@ -106,16 +106,13 @@ def square(url):
     return im.crop((x, y, x + k, y + k)).resize((W * S, W * S), Image.LANCZOS)
 
 
-def card(menu, bar, fg, label, title, sub, pic):
+def card(menu, bar, fg, title, sub, pic):
     im = Image.new("RGB", (W * S, H * S), "#ffffff")
     d = ImageDraw.Draw(im)
     d.rectangle((0, 0, W * S, 40 * S - 1), fill=bar)
     d.text((W * S // 2, 20 * S), menu, font=font(17, 800), fill=fg, anchor="mm")
     im.paste(pic, (0, 40 * S))
     y = 221
-    if label:
-        d.text((13 * S, (y + 8) * S), label, font=font(13, 800), fill=GOLD, anchor="lm")
-        y += 17
     f = font(16, 800)
     for line in wrap(title, f, (W - 24) * S, 2):
         d.text((13 * S, (y + 12) * S), line, font=f, fill=NAVY, anchor="lm")
@@ -132,13 +129,13 @@ def main():
     state_file = OUT / "links.json"
     state = json.loads(state_file.read_text("utf-8")) if state_file.exists() else {}
     before = json.dumps(state, sort_keys=True)
-    for no, menu, bar, fg, label, cats in CARDS:
+    for no, menu, bar, fg, nth in CARDS:
         key, png = f"card{no}", OUT / f"card{no}.png"
-        post = next((p for p in posts if p["category"] in cats), None)
+        post = next(iter([p for p in posts if p["category"] == menu][nth:]), None)
         if post is None:
             if png.exists():
                 continue  # 새 글이 없으면 지금 보이는 카드를 그대로 둔다
-            im = card(menu, bar, fg, label, "곧 새 글이 올라옵니다", [], panel(label or menu))
+            im = card(menu, bar, fg, "곧 새 글이 올라옵니다", [], panel(menu))
             state[key] = {"link": BLOG, "title": ""}
         else:
             new = {"link": post["link"], "title": post["title"], "thumb": post["thumb"]}
@@ -146,11 +143,11 @@ def main():
                 continue
             day = post["date"].astimezone(timezone(timedelta(hours=9)))
             try:
-                pic = square(post["thumb"]) if post["thumb"] else panel(label or menu)
+                pic = square(post["thumb"]) if post["thumb"] else panel(menu)
             except Exception as e:  # 썸네일만 못 받으면 로고 그림으로
                 print("썸네일 실패:", e)
-                pic = panel(label or menu)
-            im = card(menu, bar, fg, label, post["title"], [f"{day.year}. {day.month}. {day.day}."], pic)
+                pic = panel(menu)
+            im = card(menu, bar, fg, post["title"], [f"{day.year}. {day.month}. {day.day}."], pic)
             state[key] = new
         im.save(png, optimize=True)
         print("바뀜:", key, state[key]["title"])
