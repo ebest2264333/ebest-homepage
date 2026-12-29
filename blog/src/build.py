@@ -21,12 +21,15 @@ NAVY, GOLD, GRAY = "#17335f", "#b07d0e", "#6a6f77"
 
 # 카드 번호, 메뉴 이름, 띠 색, 글자색, 작은 이름표, 이 카드에 나올 블로그 카테고리
 CARDS = [
-    (1, "학원소개", "#3b8cec", "#ffffff", "", []),
-    (2, "학원소식", "#d9e6f7", NAVY, "", ["학원소식"]),
-    (3, "내신분석", "#f0c24b", NAVY, "", ["내신분석"]),
-    (4, "수업내용", "#f3e7d3", NAVY, "초등부", ["초등부"]),
-    (5, "수업내용", "#f3e7d3", NAVY, "중고등부", ["중고등부", "중등부", "고등부"]),
+    (1, "학원소식", "#d9e6f7", NAVY, "", ["학원소식"]),
+    (2, "내신분석", "#f0c24b", NAVY, "", ["내신분석"]),
+    (3, "초등부", "#f3e7d3", NAVY, "", ["초등부"]),
+    (4, "중등부", "#f3e7d3", NAVY, "", ["중등부"]),
+    (5, "고등부", "#f3e7d3", NAVY, "", ["고등부"]),
 ]
+
+# 그림은 그대로 두고 주소만 최신 글로 바꾸는 곳
+LINKS = {"schedule": "학사일정"}
 
 
 def font(size, weight):
@@ -138,10 +141,7 @@ def main():
         if post is None:
             if png.exists():
                 continue  # 새 글이 없으면 지금 보이는 카드를 그대로 둔다
-            if no == 1:
-                im = card(menu, bar, fg, label, "커리큘럼", ["초·중·고 단계별", "수업 과정 안내"], panel("커리큘럼"))
-            else:
-                im = card(menu, bar, fg, label, "곧 새 글이 올라옵니다", [], panel(label or menu))
+            im = card(menu, bar, fg, label, "곧 새 글이 올라옵니다", [], panel(label or menu))
             state[key] = {"link": BLOG, "title": ""}
         else:
             new = {"link": post["link"], "title": post["title"], "thumb": post["thumb"]}
@@ -157,6 +157,10 @@ def main():
             state[key] = new
         im.save(png, optimize=True)
         print("바뀜:", key, state[key]["title"])
+    for key, cat in LINKS.items():
+        post = next((p for p in posts if p["category"] == cat), None)
+        if post:
+            state[key] = {"link": post["link"], "title": post["title"]}
     if json.dumps(state, sort_keys=True) != before:
         state_file.write_text(json.dumps(state, ensure_ascii=False, indent=1) + "\n", "utf-8")
     print("카테고리:", sorted({p["category"] for p in posts}), "글", len(posts), "개")

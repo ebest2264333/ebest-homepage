@@ -10,13 +10,13 @@
 <p><a id="link" href="https://blog.naver.com/ebest_main">이베스트 블로그로 이동합니다</a></p>
 <script>
 /* 네이버 위젯의 주소는 그대로 두고, 여기서 갈 곳만 바꾼다.
-   go.html?to=card1~5 → links.json(자동 갱신), 그 밖의 메뉴 → menu.json(직접 수정) */
+   go.html?to=card1~5, schedule → links.json(자동 갱신), 그 밖의 메뉴 → menu.json(직접 수정) */
 (async () => {
   const HOME = "https://blog.naver.com/ebest_main";
   const to = new URLSearchParams(location.search).get("to") || "";
   let url = HOME;
   try {
-    const card = /^card[1-5]$/.test(to);
+    const card = /^(card[1-5]|schedule)$/.test(to);
     const data = await (await fetch(card ? "links.json" : "menu.json", { cache: "no-cache" })).json();
     const v = card ? data[to]?.link : data[to];
     if (/^https:\/\/(blog\.naver\.com|ebest2264333\.github\.io)\//.test(v || "")) url = v;
